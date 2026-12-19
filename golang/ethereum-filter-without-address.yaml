@@ -18,4 +18,14 @@ rules:
   - go
   metadata:
     category: security
-    technology: blockchain
+    technology:
+      - go
+      - ethereum
+    cwe: "CWE-345: Insufficient Verification of Data Authenticity"
+    confidence: LOW
+    likelihood: MEDIUM
+    impact: MEDIUM
+    subcategory:
+      - audit
+    references:
+      - https://pkg.go.dev/github.com/ethereum/go-ethereum#FilterQuery
