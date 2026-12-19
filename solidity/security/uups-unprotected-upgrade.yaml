@@ -1,0 +1,34 @@
+rules:
+  - id: uups-unprotected-upgrade
+    message: >-
+      The upgrade path of this proxy is not access-controlled: anyone can replace the implementation and
+      take over the contract together with every token allowance granted to it. Restrict $F with onlyOwner
+      or a role check.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: HIGH
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://docs.openzeppelin.com/contracts/5.x/api/proxy#UUPSUpgradeable-_authorizeUpgrade-address-
+    patterns:
+      - pattern-either:
+          - pattern: function $F(...) internal {...}
+          - pattern: function $F(...) public {...}
+          - pattern: function $F(...) external {...}
+          - pattern: function $F(...) {}
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(_authorizeUpgrade|upgradeTo|upgradeToAndCall|upgradeImplementation|setImplementation|diamondCut)$
+      - pattern-not: function $F(...) $MODIFIER {...}
+      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not-regex: msg\.sender|_msgSender\(|_check\w*\(|_only\w*\(|_require\w*\(|(?<!function )_auth\w*\(|_before\w*\(|enforceIs\w*\(|revert|require\s*\(|super\.
+      - focus-metavariable: $F

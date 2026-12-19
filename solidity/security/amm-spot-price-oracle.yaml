@@ -1,0 +1,55 @@
+rules:
+  - id: amm-spot-price-oracle
+    message: >-
+      $F() derives a price from the instantaneous state of an AMM pool (reserves, pool token
+      balances, slot0 or a router quote). That state can be moved arbitrarily within one transaction
+      with a flash loan or a large swap, so any mint/borrow/reward/liquidation logic that relies on
+      this price can be drained. Use a manipulation-resistant oracle (Chainlink, TWAP over a
+      meaningful window) and sanity-bound it.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-1339: Insufficient Precision or Accuracy of a Real Number"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+        - https://docs.uniswap.org/contracts/v2/concepts/core-concepts/oracles
+    patterns:
+      - pattern-inside: |
+          function $F(...) {
+            ...
+          }
+      - metavariable-regex:
+          metavariable: $F
+          regex: (?i)^_?\w*(price|exchangerate|tokenvalue|valueof|worth|rateof)\w*$
+      - metavariable-regex:
+          metavariable: $F
+          regex: (?i)^(?!.*(cumulative|twap|average|impact|update|oracle|consult|observe|sqrt)).*$
+      - pattern-either:
+          - pattern: $PAIR.getReserves()
+          - pattern: $POOL.slot0()
+          - pattern: $ROUTER.getAmountsOut(...)
+          - pattern: $ROUTER.getAmountOut(...)
+          - patterns:
+              - pattern: $TOKEN.balanceOf($LP)
+              - metavariable-regex:
+                  metavariable: $LP
+                  regex: (?i).*(pair|pool|lp\b|_lp|uniswap|pancake).*
+      - pattern-not-inside: |
+          contract $C {
+            ...
+            function getReserves(...) {...}
+            ...
+          }
+      - pattern-not-inside: |
+          library $L {
+            ...
+          }

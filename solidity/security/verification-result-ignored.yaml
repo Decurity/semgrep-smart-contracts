@@ -1,0 +1,48 @@
+rules:
+  - id: verification-result-ignored
+    message: >-
+      The boolean result of a proof/signature verification call is discarded, so an invalid proof or
+      signature is accepted. Wrap the call in require(...).
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-252: Unchecked Return Value"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://docs.openzeppelin.com/contracts/5.x/api/utils#MerkleProof
+        - https://docs.openzeppelin.com/contracts/5.x/api/utils#SignatureChecker
+    patterns:
+      - pattern-either:
+          - pattern: MerkleProof.$VERIFY(...);
+          - pattern: MerkleProofUpgradeable.$VERIFY(...);
+          - pattern: SignatureChecker.$VERIFY(...);
+          - pattern: SignatureCheckerUpgradeable.$VERIFY(...);
+          - pattern: $X.verifyProof(...);
+          - pattern: $X.verifyCalldata(...);
+          - pattern: $X.isValidSignatureNow(...);
+          - pattern: $X.isValidSignature(...);
+          - pattern: $X.isValidERC1271SignatureNow(...);
+          - pattern: $X.tryRecover(...);
+          - pattern: ecrecover(...);
+      - pattern-not-inside: require(...)
+      - pattern-not-inside: require(...);
+      - pattern-not-inside: assert(...);
+      - pattern-not-inside: assert(...)
+      - pattern-not-inside: $TYPE $VAR = ...;
+      - pattern-not-inside: $VAR = ...;
+      - pattern-not-inside: (..., $VAR, ...) = ...;
+      - pattern-not-inside: return ...;
+      - pattern-not-inside: if (...) $STMT
+      - pattern-not-inside: $A && $B
+      - pattern-not-inside: $A || $B
+      - pattern-not-inside: $A == $B
+      - pattern-not-inside: $A != $B
+      - pattern-not-inside: $FN(..., $X.$M(...), ...)

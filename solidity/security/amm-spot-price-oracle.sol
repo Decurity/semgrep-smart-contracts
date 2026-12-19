@@ -1,0 +1,30 @@
+contract Vault {
+    function getTokenPrice() public view returns (uint256) {
+        // ruleid: amm-spot-price-oracle
+        (uint112 r0, uint112 r1, ) = pair.getReserves();
+        return uint256(r1) * 1e18 / r0;
+    }
+
+    function lpPrice() internal view returns (uint256) {
+        // ruleid: amm-spot-price-oracle
+        uint256 bal = usdt.balanceOf(address(uniswapV2Pair));
+        return bal * 2 * 1e18 / lp.totalSupply();
+    }
+
+    function _currentPrice() internal view returns (uint256 p) {
+        // ruleid: amm-spot-price-oracle
+        (uint160 sqrtPriceX96, , , , , , ) = pool.slot0();
+        p = uint256(sqrtPriceX96) * sqrtPriceX96 >> 192;
+    }
+
+    function getPrice(address token) external view returns (uint256) {
+        // ok: amm-spot-price-oracle
+        (, int256 answer, , uint256 updatedAt, ) = feed.latestRoundData();
+        return uint256(answer);
+    }
+
+    function addLiquidity(uint256 a) external {
+        // ok: amm-spot-price-oracle
+        (uint112 r0, uint112 r1, ) = pair.getReserves();
+    }
+}
