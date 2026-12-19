@@ -1,6 +1,14 @@
 rules:
   - id: transfer-return-value-not-checked
     metadata:
+      technology:
+        - solidity
+      cwe: "CWE-252: Unchecked Return Value"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+        - vuln
       references:
         - https://code4rena.com/reports/2022-03-joyn#h-01-erc20-transferfrom-return-values-not-checked
       category: security
