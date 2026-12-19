@@ -179,7 +179,8 @@ contract Test {
         return bytes4(0);
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeSwap(
         address,
         PoolKey calldata,
@@ -189,7 +190,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterInitialize(
         address,
         PoolKey calldata,
@@ -200,7 +202,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeAddLiquidity(
         address,
         PoolKey calldata,
@@ -210,7 +213,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterRemoveLiquidity(
         address,
         PoolKey calldata,
@@ -221,7 +225,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeDonate(
         address,
         PoolKey calldata,
@@ -232,7 +237,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterSwap(
         address,
         PoolKey calldata,
@@ -243,7 +249,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterDonate(
         address,
         PoolKey calldata,
@@ -254,7 +261,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeRemoveLiquidity(
         address,
         PoolKey calldata,
@@ -264,7 +272,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeInitialize(
         address,
         PoolKey calldata,
@@ -274,7 +283,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with HookNotImplemented() should not be detected
+    // functions that revert with HookNotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterAddLiquidity(
         address,
         PoolKey calldata,
@@ -285,7 +295,8 @@ contract Test {
         revert HookNotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeSwap(
         address,
         PoolKey calldata,
@@ -295,7 +306,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterInitialize(
         address,
         PoolKey calldata,
@@ -306,7 +318,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeAddLiquidity(
         address,
         PoolKey calldata,
@@ -316,7 +329,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterRemoveLiquidity(
         address,
         PoolKey calldata,
@@ -327,7 +341,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeDonate(
         address,
         PoolKey calldata,
@@ -338,7 +353,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterSwap(
         address,
         PoolKey calldata,
@@ -349,7 +365,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterDonate(
         address,
         PoolKey calldata,
@@ -360,7 +377,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeRemoveLiquidity(
         address,
         PoolKey calldata,
@@ -370,7 +388,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function beforeInitialize(
         address,
         PoolKey calldata,
@@ -380,7 +399,8 @@ contract Test {
         revert NotImplemented();
     }
 
-    // ok: uniswap-v4-callback-not-protected - functions that revert with NotImplemented() should not be detected
+    // functions that revert with NotImplemented() should not be detected
+    // ok: uniswap-v4-callback-not-protected
     function afterAddLiquidity(
         address,
         PoolKey calldata,
