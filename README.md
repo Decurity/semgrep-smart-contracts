@@ -8,6 +8,8 @@ Currently semgrep supports [Solidity](https://semgrep.dev/docs/language-support/
 
 ## Scanning
 
+> **Important:** Some of the rules utilize the [taint mode](https://semgrep.dev/docs/writing-rules/data-flow/taint-mode), which is restricted to the same function in the open-source version of semgrep. To take advantage of intra-procedural taint analysis, you must include the `--pro` flag with each command. Please note that this requires semgrep Pro.
+
 1) By cloning the repository:
 
   ```shell
@@ -135,7 +137,9 @@ compound-precision-loss | Hundred Finance, Midas Finance, Onyx Protocol | In Com
 thirdweb-vulnerability | Swopple Token, TIME Token, NAME Token, HXA Token | In contracts that support Multicall and ERC2771Context an Arbitrary Address Spoofing attack is possible
 exact-balance-check | Generic | Testing the balance of an account as a basis for some action has risks associated with unexpected receipt of ether or another token, including tokens deliberately transfered to cause such tests to fail, as an MEV attack.
 missing-assignment | Generic | Meaningless statement that does not change any values could be a sign of missed security checks or other important changes.
-
+oracle-uses-curve-spot-price | UwU | Oracle uses the get_p() Curve pool function which can be manipulated via flashloan to calculate the asset price
+bad-transferfrom-access-control | Generic | Funds approved by users can be stolen because of improper access control to a transferFrom function
+uniswap-v4-callback-not-protected | Uniswap v4 | Uniswap v4 callback is not protected
 
 ## Gas Optimization Rules
 
@@ -167,3 +171,12 @@ Rule ID | Description
 --- | ---
 solana-arbitrary-program-call | An attacker may be able to invoke arbitrary programs without address validations
 solana-insecure-account-closing | Writing the CLOSED_ACCOUNT_DISCRIMINATOR to a closed account is crucial to prevent the reuse of the account within the same transaction
+
+## Cairo Rules
+Rule ID | Description
+--- | ---
+lack-of-error-message  | Error message is missing in the assert statement
+tx-origin-authentication | Using `account_contract_address` for authentication is insecure. Use `get_caller_address` or an appropriate method for verifying users.
+view-fn-mutable-state | View function should not be able to modify state
+view-fn-writes | View function should not write to the state
+zero-division | Possible division by zero
