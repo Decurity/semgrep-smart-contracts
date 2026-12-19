@@ -1,0 +1,57 @@
+rules:
+ -
+    id: ecrecover-malleable
+    message: >-
+      $F() uses the raw signature bytes ($Y) as the key that marks a signature as used. ECDSA
+      signatures are malleable (a second valid signature exists for the same message, and compact
+      EIP-2098 encodings differ in bytes), so the same authorization can be replayed. Track the
+      signed message hash or a nonce instead.
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+          - vuln
+      references:
+          - https://swcregistry.io/docs/SWC-117
+          - https://swcregistry.io/docs/SWC-121
+    patterns:
+      - pattern-either:
+        - pattern: |
+             function $F(..., bytes $Y, ...) {
+                ...
+                $A[$Y] = ...;
+                ...
+             }
+        - pattern: |
+             function $F(..., bytes $Y, ...) {
+                ...
+                $A[$B][$Y] = ...;
+                ...
+             }
+        - pattern: |
+             function $F(..., bytes $Y, ...) {
+                ...
+                $Z = <... $Y ...>;
+                ...
+                $A[$Z] = ...;
+                ...
+             }
+        - pattern: |
+             function $F(..., bytes $Y, ...) {
+                ...
+                $Z = <... $Y ...>;
+                ...
+                $A[$B][$Z] = ...;
+                ...
+             }
+      - metavariable-regex:
+          metavariable: $Y
+          regex: (?i)^.*sig.*$
+    languages: 
+    - solidity
+    severity: WARNING

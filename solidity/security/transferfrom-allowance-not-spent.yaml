@@ -1,0 +1,43 @@
+rules:
+  - id: transferfrom-allowance-not-spent
+    message: >-
+      transferFrom() moves $FROM's tokens without checking and decreasing the caller's allowance for the
+      transferred amount, so anyone can pull tokens out of any holder (including the liquidity pool).
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-863: Incorrect Authorization"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://eips.ethereum.org/EIPS/eip-20#transferfrom
+    patterns:
+      - pattern-either:
+          - pattern: function transferFrom(address $FROM, address $TO, uint256 $AMT) {...}
+          - pattern: function transferFrom(address $FROM, address $TO, uint $AMT) {...}
+      - pattern-not: function transferFrom(...) {}
+      - pattern-either:
+          - patterns:
+              - pattern: function transferFrom(...) {...}
+              - pattern-not-regex: (?i)allowance|allowed|_approve\s*\(|msg\.sender|_msgSender\s*\(|msgSender|super\.|delegate|\.transferFrom\s*\(|revert
+          - patterns:
+              - pattern-inside: |
+                  function transferFrom(address $FROM, address $TO, $T $AMT) {
+                    ...
+                    _spendAllowance($A, $B, $V);
+                    ...
+                  }
+              - pattern-not-inside: |
+                  function transferFrom(address $FROM, address $TO, $T $AMT) {
+                    ...
+                    _spendAllowance($A, $B, $AMT);
+                    ...
+                  }
+      - focus-metavariable: $FROM
