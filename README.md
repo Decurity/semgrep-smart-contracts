@@ -157,6 +157,7 @@ weak-randomness | RedKeys, UNIX Gaming, BuddhaTower | Randomness is derived from
 memory-struct-not-persisted | BONKI Staking | A flag or balance is updated on a memory copy of a storage struct and never written back
 verification-result-ignored | Sodium Wallet | The boolean result of a proof or signature verification call is discarded
 ecrecover-malleable | Generic | Raw signature bytes are used as the replay-protection key, so a malleated signature replays the same authorization
+missing-array-lengths-check | Generic | A function takes several arrays but never checks their lengths
 unprotected-privileged-setter | SubQuery, Crosswise, bitdog | A public set*/change* function overwrites a privileged address (router, forwarder, owner, oracle...) without any access control
 erc4626-missing-allowance-check | RWAVault | withdraw()/redeem() burns the owner's shares without checking that the caller is the owner or has an allowance
 permit-then-transferfrom-arbitrary-owner | Anyswap/Multichain | permit() is called for a caller-chosen owner and token before transferFrom; tokens with a fallback and no permit() accept it silently
