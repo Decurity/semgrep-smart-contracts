@@ -1,0 +1,31 @@
+rules:
+  - id: tx-origin-authentication
+    message: >-
+      tx.origin is compared with $X to authorize an action. Any contract that $X is tricked into calling
+      (a malicious token, an airdrop claim, a phishing dApp) passes this check on $X's behalf. Use
+      msg.sender for authorization.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-477: Use of Obsolete Function"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://swcregistry.io/docs/SWC-115
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - pattern: require(tx.origin == $X, ...);
+          - pattern: require($X == tx.origin, ...);
+          - pattern: if (tx.origin != $X) { ... }
+          - pattern: if ($X != tx.origin) { ... }
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^(?!msg\.sender$|_msgSender\(\)$|sender$).*$

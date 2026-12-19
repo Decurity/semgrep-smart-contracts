@@ -1,0 +1,52 @@
+rules:
+  - id: unprotected-mint
+    message: >-
+      $F() mints tokens for any caller: it has no access-control modifier, takes no payment and performs no
+      check on msg.sender, a signature or a proof. Anyone can mint an unlimited amount and sell it into
+      the liquidity pool. (Test and mock tokens are expected to look like this.)
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+        - https://swcregistry.io/docs/SWC-105
+    paths:
+      exclude:
+        - "*[Mm]ock*"
+        - "*[Tt]est*"
+        - "*[Hh]arness*"
+    patterns:
+      - pattern-either:
+          - pattern: function $F(...) public {...}
+          - pattern: function $F(...) external {...}
+      - metavariable-regex:
+          metavariable: $F
+          regex: (?i)^(mint\w*|issue\w*|airdrop\w*|\w*mintTo\w*)$
+      - pattern-not: function $F(...) $MODIFIER {...}
+      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not: function $F(...) payable {...}
+      - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|\bonly\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|_?verify\w*\(|recover|super\.|revert|require\s*\(|assert\s*\(|[tT]ransferFrom|msg\.value|[sS]ignature|[pP]roof
+      - pattern-either:
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                _mint(...);
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $BAL[$TO] += $AMT;
+                ...
+              }
+      - focus-metavariable: $F

@@ -161,6 +161,11 @@ missing-array-lengths-check | Generic | A function takes several arrays but neve
 unprotected-privileged-setter | SubQuery, Crosswise, bitdog | A public set*/change* function overwrites a privileged address (router, forwarder, owner, oracle...) without any access control
 erc4626-missing-allowance-check | RWAVault | withdraw()/redeem() burns the owner's shares without checking that the caller is the owner or has an allowance
 permit-then-transferfrom-arbitrary-owner | Anyswap/Multichain | permit() is called for a caller-chosen owner and token before transferFrom; tokens with a fallback and no permit() accept it silently
+arbitrary-token-approval | DEPUSDT, LEVUSDC | A public function approves a caller-chosen spender for a caller-chosen token held by the contract
+unprotected-mint | Uerii, AK1111 | A mint function can be called by anyone, without payment, signature or proof
+self-transfer-balance-overwrite | GPU | Sender and recipient balances are cached before being written, so a self-transfer inflates the balance
+tx-origin-authentication | XCarnival | tx.origin is compared with a privileged or user address to authorize an action
+iscontract-check-bypass | HYPR, BTS | A code-size "EOA only" check can be bypassed by calling from a constructor
 
 ## Gas Optimization Rules
 
