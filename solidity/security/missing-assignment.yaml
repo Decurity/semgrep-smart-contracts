@@ -46,13 +46,6 @@ rules:
           function $F(..., $T $X, ...) {
             ...
           }
-      - pattern-not: error $NAME();
-      - pattern-not: error $NAME($ARGS);
-      #- pattern-not: function $NAME($ARGS) virtual {} # doesn't work
-      - pattern-not: | # let's not match empty function bodies
-          {}
-      - pattern-not: | # let's not match empty constructors
-          constructor(...){}
       - metavariable-regex:
           metavariable: $X
           regex: '^((?!(return|revert|break|continue|throw|this|_)$)[A-Za-z_][\w.]*(\[[^\]]*\])*|"[^"]*"|\d+)$'

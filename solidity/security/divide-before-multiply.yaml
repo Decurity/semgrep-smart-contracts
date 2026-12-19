@@ -1,0 +1,28 @@
+rules:
+  - id: divide-before-multiply
+    message: >-
+      A division is performed before a multiplication. Integer division truncates, so the lost
+      remainder is then multiplied, which under-pays or over-charges and can sometimes be pushed to
+      zero by choosing small amounts. Multiply first, then divide.
+    severity: INFO
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-682: Incorrect Calculation"
+      confidence: LOW
+      likelihood: LOW
+      impact: MEDIUM
+      subcategory:
+        - audit
+      references:
+        - https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+    patterns:
+      - pattern-either:
+          - pattern: ($A / $B) * $C
+          - pattern: $A.div($B).mul($C)
+      - metavariable-regex:
+          metavariable: $B
+          regex: ^(?!1e\d+$|10\s*\*\*|\d+$|PRECISION|WAD|RAY|DECIMALS|BASE|ONE|UNIT|SCALE|DENOMINATOR|BPS).*$

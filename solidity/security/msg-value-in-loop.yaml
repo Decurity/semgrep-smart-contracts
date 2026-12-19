@@ -1,0 +1,29 @@
+rules:
+  - id: msg-value-in-loop
+    message: >-
+      msg.value is read inside a loop. It keeps the same value on every iteration, so each iteration
+      can spend or credit the full amount that was sent only once (or a refund is computed from the
+      wrong iteration). Track the remaining ETH in a local variable instead.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-837: Improper Enforcement of a Single, Unique Action"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://trustchain.medium.com/ethereum-msg-value-reuse-vulnerability-5afd0aa2bcef
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              for (...; ...; ...) { ... }
+          - pattern-inside: |
+              while (...) { ... }
+      - pattern: msg.value

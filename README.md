@@ -168,6 +168,9 @@ tx-origin-authentication | XCarnival | tx.origin is compared with a privileged o
 iscontract-check-bypass | HYPR, BTS | A code-size "EOA only" check can be bypassed by calling from a constructor
 chainlink-stale-price | Generic | A Chainlink price is used without checking updatedAt, or the deprecated latestAnswer() is used
 uups-implementation-not-locked | Generic | A UUPS implementation contract does not call _disableInitializers() and can be initialized by anyone
+msg-value-in-loop | MultiTransferSwap, OMPx | msg.value is read inside a loop, so every iteration can use the full amount sent once
+ecrecover-zero-address-not-checked | Port3, BEGO | ecrecover is used without rejecting address(0), which it returns for an invalid signature
+divide-before-multiply | Generic | A division is performed before a multiplication, losing precision
 
 ## Gas Optimization Rules
 

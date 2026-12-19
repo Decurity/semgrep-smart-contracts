@@ -310,6 +310,9 @@ rules:
               ...
             }
         
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: ^(?!(add|sub|mul|div|mod|length|contains|at|values|keys|balanceOf|totalSupply|allowance|decimals|symbol|name|owner|min|max|sqrt|toString|push|pop|encode\w*|decode\w*|is[A-Z]\w*|has[A-Z]\w*|get[A-Z]\w*|to[A-Z]\w*|mulDiv\w*|ray[A-Z]\w*|wad[A-Z]\w*|percent[A-Z]\w*)$).+$
     languages: 
       - solidity
     severity: INFO
@@ -336,6 +339,9 @@ rules:
             }
       - pattern-not-inside: function $F(...) view {...}
       - pattern-not-inside: function $F(...) pure {...}
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: ^(?!(add|sub|mul|div|mod|length|contains|at|values|keys|balanceOf|totalSupply|allowance|decimals|symbol|name|owner|min|max|sqrt|toString|push|pop|encode\w*|decode\w*|is[A-Z]\w*|has[A-Z]\w*|get[A-Z]\w*|to[A-Z]\w*|mulDiv\w*|ray[A-Z]\w*|wad[A-Z]\w*|percent[A-Z]\w*)$).+$
       - metavariable-regex:
           metavariable: $WRITE
           regex: (write|change|increase|decrease|delete|remove|add)
