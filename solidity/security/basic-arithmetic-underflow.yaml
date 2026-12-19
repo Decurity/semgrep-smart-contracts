@@ -1,7 +1,7 @@
 rules:
  -
     id: basic-arithmetic-underflow
-    message: Possible arithmetic underflow
+    message: Possible arithmetic underflow. A caller-controlled value is subtracted without overflow checks (Solidity below 0.8, or inside an unchecked block)
     metadata:
         category: security
         technology:
@@ -18,8 +18,13 @@ rules:
          - https://etherscan.io/address/0xbbc3a290c7d2755b48681c87f25f9d7f480ad42f # Remittance
     mode: taint
     pattern-sinks:
-      - pattern: $Y - $X
-      - pattern: $Y -= $X
+      - patterns:
+          - pattern-either:
+              - pattern: $Y - $X
+              - pattern: $Y -= $X
+          - pattern-either:
+              - pattern-regex: (?s)unchecked\s*\{[^{}]*(\{[^{}]*\}[^{}]*)*\}
+              - pattern-regex: (?s)pragma\s+solidity\s*[\^>=~<]*\s*0\.[4-7]\..*
     pattern-sources:
       - patterns:
           - pattern-inside: |
