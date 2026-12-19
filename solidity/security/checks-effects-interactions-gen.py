@@ -16,7 +16,7 @@ TEMPLATE = '''rules:
         %s
     languages: 
       - solidity
-    severity: ERROR
+    severity: INFO
 '''
 
 PART = '''- pattern: |
@@ -68,7 +68,7 @@ TEMPLATE2 = ''' -
           regex: (write|change|increase|decrease|delete|remove|add)
     languages: 
       - solidity
-    severity: ERROR
+    severity: INFO
 '''
 
 #PLACEHOLDER = ''

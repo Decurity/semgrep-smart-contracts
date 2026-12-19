@@ -1,0 +1,60 @@
+rules:
+  - id: self-transfer-balance-overwrite
+    message: >-
+      Both balances are cached before either is written. When $FROM == $TO the second write uses the stale
+      cached value and overwrites the first, so a self-transfer increases the balance out of thin air.
+      Read the recipient balance after debiting the sender, or reject self-transfers.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-682: Incorrect Calculation"
+      confidence: HIGH
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $T1 $FB = $BAL[$FROM];
+              ...
+              $T2 $TB = $BAL[$TO];
+              ...
+              $BAL[$FROM] = <... $FB ...>;
+              ...
+              $BAL[$TO] = <... $TB ...>;
+          - pattern: |
+              $T2 $TB = $BAL[$TO];
+              ...
+              $T1 $FB = $BAL[$FROM];
+              ...
+              $BAL[$FROM] = <... $FB ...>;
+              ...
+              $BAL[$TO] = <... $TB ...>;
+      - metavariable-regex:
+          metavariable: $BAL
+          regex: (?i).*(balance|bal|owned|shares|deposit|stake).*
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            require(<... $FROM != $TO ...>, ...);
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            require(<... $TO != $FROM ...>, ...);
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            if (<... $FROM == $TO ...>) { ... }
+            ...
+          }

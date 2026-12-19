@@ -30,3 +30,4 @@ rules:
       - pattern-not-inside: assert(...); 
       - pattern-not-inside: IWETH9(...); 
       - pattern-not-inside: IWETH(...);
+      - pattern-not-regex: ^try\s

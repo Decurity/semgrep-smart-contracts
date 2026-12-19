@@ -1,0 +1,42 @@
+rules:
+  - id: iscontract-check-bypass
+    message: >-
+      A code-size check is used to keep contracts out ("EOA only"). A contract has no code while its
+      constructor runs, so an attacker simply calls from a constructor (or, since EIP-7702, from a
+      delegated EOA). Per-address limits, anti-bot rules and flash-loan protections built on this check
+      can all be bypassed.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-670: Always-Incorrect Control Flow Implementation"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+        - audit
+      references:
+        - https://consensys.github.io/smart-contract-best-practices/development-recommendations/solidity-specific/extcodesize-checks/
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: require(!$ISC(msg.sender), ...);
+                  - pattern: require(!$X.$ISC(msg.sender), ...);
+                  - pattern: require(!$ISC(_msgSender()), ...);
+                  - pattern: require(!$X.$ISC(_msgSender()), ...);
+                  - pattern: if ($ISC(msg.sender)) { ... }
+                  - pattern: if ($X.$ISC(msg.sender)) { ... }
+              - metavariable-regex:
+                  metavariable: $ISC
+                  regex: (?i)^_?(isContract|isContractAddress|isCA|hasCode|isSmartContract)$
+          - pattern: require(!msg.sender.isContract(), ...);
+          - pattern: if (msg.sender.isContract()) { ... }
+          - pattern: require(msg.sender.code.length == 0, ...);
+          - pattern: if (msg.sender.code.length > 0) { ... }
+          - pattern: if (msg.sender.code.length != 0) { ... }
+      - pattern-not-regex: tx\.origin

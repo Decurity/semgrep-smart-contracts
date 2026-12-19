@@ -1,0 +1,59 @@
+rules:
+  - id: arbitrary-token-approval
+    message: >-
+      $F() makes this contract approve a caller-chosen spender for a caller-chosen token, with no access
+      control. Anyone can grant themselves an allowance over every token the contract holds and take it
+      with transferFrom.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - pattern-inside: function $F(..., address $TOKEN, ..., address $SPENDER, ...) public {...}
+          - pattern-inside: function $F(..., address $TOKEN, ..., address $SPENDER, ...) external {...}
+          - pattern-inside: function $F(..., address $SPENDER, ..., address $TOKEN, ...) public {...}
+          - pattern-inside: function $F(..., address $SPENDER, ..., address $TOKEN, ...) external {...}
+          - pattern-inside: function $F(..., IERC20 $TOKEN, ..., address $SPENDER, ...) public {...}
+          - pattern-inside: function $F(..., IERC20 $TOKEN, ..., address $SPENDER, ...) external {...}
+      - pattern-not-inside: function $F(...) $MODIFIER {...}
+      - pattern-not-inside: function $F(...) $MODIFIER(...) {...}
+      - pattern-either:
+          - pattern: $I($TOKEN).approve($SPENDER, ...)
+          - pattern: $I($TOKEN).safeApprove($SPENDER, ...)
+          - pattern: $I($TOKEN).forceApprove($SPENDER, ...)
+          - pattern: $I($TOKEN).safeIncreaseAllowance($SPENDER, ...)
+          - pattern: $TOKEN.approve($SPENDER, ...)
+          - pattern: $TOKEN.safeApprove($SPENDER, ...)
+          - pattern: $TOKEN.forceApprove($SPENDER, ...)
+          - pattern: $TOKEN.safeIncreaseAllowance($SPENDER, ...)
+          - pattern: $LIB.safeApprove($TOKEN, $SPENDER, ...)
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            require(<... msg.sender ...>, ...);
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            if (<... msg.sender ...>) { ... }
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            require($CHECK(...), ...);
+            ...
+          }

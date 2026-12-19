@@ -20,19 +20,27 @@ rules:
     pattern-sinks:
       - pattern-either:
           - patterns:
-              - pattern-either:
-                  - pattern: $X == ...
-                  - pattern: ... == $X                  
+              - pattern: $X == $Y
+              - pattern-not: $X == 0
+              - pattern-not: 0 == $Y
               - pattern-either:
                   - pattern-inside: require(...)
                   - pattern-inside: |
-                      if (<... $X == ... ...>) {
+                      if (<... $X == $Y ...>) {
                         ...
                       }
+              - focus-metavariable: $X
+          - patterns:
+              - pattern: $X == $Y
+              - pattern-not: $X == 0
+              - pattern-not: 0 == $Y
+              - pattern-either:
+                  - pattern-inside: require(...)
                   - pattern-inside: |
-                      if (<... ... == $X ...>) {
+                      if (<... $X == $Y ...>) {
                         ...
-                      }             
+                      }
+              - focus-metavariable: $Y
           - patterns:
               - pattern-either:
                   - pattern: $BOOL = <... ... == ... ...>

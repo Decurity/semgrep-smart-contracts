@@ -3,7 +3,7 @@ rules:
     message: Contract supports depositing ETH, but have no direct way to withdraw any ETH balance present in the contract.
     languages:
       - solidity
-    severity: WARNING
+    severity: INFO
     metadata:
       technology:
         - solidity
@@ -28,51 +28,10 @@ rules:
             }
             ...
           }
-      - pattern-not: |
-          contract $CONTRACT {
-            ...
-            function $FUNC(...) {
-              ...
-              $ADDR.call{value: $AMOUNT, gas: $GAS}(...);
-            }
-            ...
-          }
-      - pattern-not: |
-          contract $CONTRACT {
-            ...
-            function $FUNC(...) {
-              ...
-              $ADDR.call{value: $AMOUNT}(...);
-            }
-            ...
-          }
-      - pattern-not: |
-          contract $CONTRACT {
-            ...
-            function $FUNC(...) {
-              ...
-              $ADDR.send(...);
-            }
-            ...
-          }
-      - pattern-not: |
-          contract $CONTRACT {
-            ...
-            function $FUNC(...) {
-              ...
-              $ADDR.transfer($AMOUNT);
-            }
-            ...
-          }
-      - pattern-not: |
-          contract $CONTRACT {
-            ...
-            function $FUNC(...) {
-              ...
-              selfdestruct(...);
-            }
-            ...
-          }
+      - metavariable-regex:
+          metavariable: $RECEIVE
+          regex: ^(?!constructor$).+$
+      - pattern-not-regex: '\.call\s*\{[^}]*value|\.call\.value\s*\(|\.send\s*\(|\.transfer\s*\(\s*[^,()]*(\([^()]*\))?[^,()]*\)|sendValue\s*\(|[tT]ransferE[tT][hH]\w*\s*\(|[tT]ransferNative\w*\s*\(|selfdestruct\s*\(|suicide\s*\(|delegatecall|contract\s+\w+\s+is[^{]*Proxy|\{\s*value\s*:'
       - pattern-not-inside: |
           abstract contract $CONTRACT {
             ...
