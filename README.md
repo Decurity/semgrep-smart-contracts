@@ -147,16 +147,19 @@ transfer-return-value-not-checked | Generic | The return value of ERC20 transfer
 unsafe-transfer-with-ierc20 | Generic | IERC20.transfer() is used instead of SafeERC20.safeTransfer(), which breaks on tokens that do not return a value
 unsafe-transferfrom-with-ierc20 | Generic | IERC20.transferFrom() is used instead of SafeERC20.safeTransferFrom(), which breaks on tokens that do not return a value
 burn-from-pair-and-sync | FireToken, ZS, BFC, CFC, SATX, BankX, PHX, AIDC | A token burns or moves its own balance out of the AMM pair and calls sync(), letting anyone skew the reserves and drain the pool
-amm-spot-price-oracle | EGD Finance, ATK, GGG, MineSTM, Bvaults | A price is computed from instantaneous AMM state (getReserves, pool balances, slot0, getAmountsOut) and can be manipulated with a flash loan
+amm-spot-price-oracle | EGD Finance, ATK, GGG, MineSTM, Bvaults, SevenDAO, beatswap | A price is computed from instantaneous AMM state (getReserves, pool balances, slot0, getAmountsOut) and can be manipulated with a flash loan
 flash-loan-callback-not-protected | MoonHacker, MEV bots | A flash-loan / flash-swap / unlock callback does not verify msg.sender, so anyone can call it directly with crafted data
 unprotected-initializer | Generic | An initialize() function sets the owner/admin but has neither an initializer modifier nor an "already initialized" check
 uups-unprotected-upgrade | CoinTips | _authorizeUpgrade()/upgradeTo() has no access control, anyone can replace the implementation
 permit-without-signature-check | Gmua | permit() accepts v, r, s but never verifies the signature
-transferfrom-allowance-not-spent | MEMEMARKET, BSPCX | transferFrom() does not check and decrease the allowance for the transferred amount
+transferfrom-allowance-not-spent | MEMEMARKET, BSPCX, tcdp | transferFrom() does not check and decrease the caller's allowance for the transferred amount (missing, wrong amount or wrong mapping key)
 weak-randomness | RedKeys, UNIX Gaming, BuddhaTower | Randomness is derived from block variables and can be predicted by a contract in the same transaction
 memory-struct-not-persisted | BONKI Staking | A flag or balance is updated on a memory copy of a storage struct and never written back
 verification-result-ignored | Sodium Wallet | The boolean result of a proof or signature verification call is discarded
 ecrecover-malleable | Generic | Raw signature bytes are used as the replay-protection key, so a malleated signature replays the same authorization
+unprotected-privileged-setter | SubQuery, Crosswise, bitdog | A public set*/change* function overwrites a privileged address (router, forwarder, owner, oracle...) without any access control
+erc4626-missing-allowance-check | RWAVault | withdraw()/redeem() burns the owner's shares without checking that the caller is the owner or has an allowance
+permit-then-transferfrom-arbitrary-owner | Anyswap/Multichain | permit() is called for a caller-chosen owner and token before transferFrom; tokens with a fallback and no permit() accept it silently
 
 ## Gas Optimization Rules
 

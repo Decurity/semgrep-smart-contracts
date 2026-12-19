@@ -23,5 +23,6 @@ rules:
       - pattern-either:
           - pattern: function permit(..., uint8 $V, bytes32 $R, bytes32 $S) {...}
           - pattern: function permit(..., bytes $SIG) {...}
+          - pattern: function permit(..., uint8, bytes32, bytes32) {...}
       - pattern-not: function permit(...) {}
       - pattern-not-regex: ecrecover|[rR]ecover\w*\(|isValidSignature|isValidERC1271|[pP]ermit\w*\(\s*[\w\[\]\.]+\s*,|super\.|\.permit\(|revert|[vV]erify|[sS]ignature\w*\(|_check\w*\(|_validate\w*\(|[sS]ig\w*\(

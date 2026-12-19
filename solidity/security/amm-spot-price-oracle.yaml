@@ -29,7 +29,7 @@ rules:
           }
       - metavariable-regex:
           metavariable: $F
-          regex: (?i)^_?\w*(price|exchangerate|tokenvalue|valueof|worth|rateof)\w*$
+          regex: ^_?\w*([pP]rice|[eE]xchange[rR]ate|[vV]alue|[wW]orth|[rR]ateOf|[qQ]uote|[cC]onvert|[eE]quivalent|[a-z0-9]To[A-Z]|[uU]sd[A-Z]|In[uU]sd|InU|[eE]stimate)\w*$
       - metavariable-regex:
           metavariable: $F
           regex: (?i)^(?!.*(cumulative|twap|average|impact|update|oracle|consult|observe|sqrt)).*$

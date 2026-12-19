@@ -40,4 +40,29 @@ rules:
                     _spendAllowance($A, $B, $AMT);
                     ...
                   }
+          - pattern-either:
+              - pattern: |
+                  function transferFrom(address $FROM, address $TO, $T $AMT) {
+                    ...
+                    $ALLOW[msg.sender][$TO] = ...;
+                    ...
+                  }
+              - pattern: |
+                  function transferFrom(address $FROM, address $TO, $T $AMT) {
+                    ...
+                    $ALLOW[msg.sender][$TO] -= ...;
+                    ...
+                  }
+              - pattern: |
+                  function transferFrom(address $FROM, address $TO, $T $AMT) {
+                    ...
+                    $ALLOW[msg.sender][$FROM] = ...;
+                    ...
+                  }
+              - pattern: |
+                  function transferFrom(address $FROM, address $TO, $T $AMT) {
+                    ...
+                    $ALLOW[msg.sender][$FROM] -= ...;
+                    ...
+                  }
       - focus-metavariable: $FROM

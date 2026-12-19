@@ -1,0 +1,43 @@
+rules:
+  - id: unprotected-privileged-setter
+    message: >-
+      $F() lets any caller overwrite the privileged address $VAR (owner, router, trusted forwarder, oracle,
+      signer, fee receiver...). It has no access-control modifier and never looks at msg.sender. Taking
+      over such an address typically leads to draining the contract or the allowances granted to it.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: LOW
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+        - https://swcregistry.io/docs/SWC-105
+    patterns:
+      - pattern-either:
+          - pattern: function $F(..., address $ARG, ...) public {...}
+          - pattern: function $F(..., address $ARG, ...) external {...}
+      - metavariable-regex:
+          metavariable: $F
+          regex: (?i)^(set|change|update|transfer|replace|modify)\w*(owner|admin|router|forwarder|oracle|signer|operator|manager|controller|governance|governor|minter|keeper|treasury|feeTo|feeReceiver|feeAddress|feeWallet|implementation|factory|pair|vault|bridge|validator|verifier|guardian|authority|wallet|address|reward)\w*$
+      - pattern-not: function $F(...) $MODIFIER {...}
+      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|\bonly\w*\(|\bcheck\w*\(|\brequire\w*\(|enforce\w*\(|\bauth\w*\(|super\.|revert|require\s*\(|assert\s*\(|LibDiamond
+      - pattern-inside: |
+          function $F(..., address $ARG, ...) {
+            ...
+            $VAR = $ARG;
+            ...
+          }
+      - pattern-not-inside: |
+          library $L {
+            ...
+          }
+      - focus-metavariable: $F

@@ -6,6 +6,14 @@ contract T {
         emit Approval(owner, spender, value);
     }
 }
+contract T2 {
+    // ruleid: permit-without-signature-check
+    function permit(address ownerAddr, address spender, uint256 value, uint256 deadline, uint8, bytes32, bytes32) public virtual {
+        require(block.timestamp <= deadline, "ERC20Permit: expired deadline");
+        _nonces[ownerAddr]++;
+        _allowances[ownerAddr][spender] = value;
+    }
+}
 contract G {
     // ok: permit-without-signature-check
     function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external {
