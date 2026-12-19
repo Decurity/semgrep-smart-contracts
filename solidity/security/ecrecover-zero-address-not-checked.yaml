@@ -1,0 +1,32 @@
+rules:
+  - id: ecrecover-zero-address-not-checked
+    message: >-
+      $F() uses ecrecover without rejecting address(0). ecrecover returns address(0) for an invalid
+      signature instead of reverting, so if the expected signer is unset, was renounced or can be
+      chosen by the caller, a garbage signature passes verification. Require the recovered address
+      to be non-zero, or use OpenZeppelin ECDSA.recover.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://docs.soliditylang.org/en/latest/units-and-global-variables.html#mathematical-and-cryptographic-functions
+        - https://swcregistry.io/docs/SWC-117
+    patterns:
+      - pattern: |
+          function $F(...) {
+            ...
+            ecrecover(...);
+            ...
+          }
+      - pattern-not-regex: address\s*\(\s*0\s*\)|address\s*\(\s*0x0+\s*\)|!=\s*0x0|[!=]=\s*0\b|ECDSA|isValidSignature
+      - focus-metavariable: $F

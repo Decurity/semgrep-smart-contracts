@@ -30,4 +30,5 @@ rules:
       - pattern-not-inside: assert(...); 
       - pattern-not-inside: IWETH9(...); 
       - pattern-not-inside: IWETH(...);
-      - pattern-not-regex: ^try\s
+      - pattern-not-inside: try $E returns (...) { ... } catch { ... }
+      - pattern-not-inside: try $E returns (...) { ... } catch $ERR(...) { ... }
