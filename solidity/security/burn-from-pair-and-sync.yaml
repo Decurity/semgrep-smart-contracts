@@ -1,0 +1,66 @@
+rules:
+  - id: burn-from-pair-and-sync
+    message: >-
+      The token removes its own balance from the AMM pair and then calls sync(). This shrinks the pair's
+      reserve without any trade, so whoever can trigger this code path (a sell, a transfer, a public
+      "burn"/"deflate" function) can inflate the token price at will and drain the other side of the pool.
+      Never move or burn tokens that belong to the liquidity pool.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-682: Incorrect Calculation"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+        - https://docs.uniswap.org/contracts/v2/reference/smart-contracts/pair#sync
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  function $F(...) {
+                    ...
+                    $BURN($PAIR, ...);
+                    ...
+                  }
+              - metavariable-regex:
+                  metavariable: $BURN
+                  regex: (?i)^(_\w*(burn|transfer|update)\w*|\w*burn\w*)$
+          - patterns:
+              - pattern-inside: |
+                  function $F(...) {
+                    ...
+                    super.$BURN($PAIR, ...);
+                    ...
+                  }
+              - metavariable-regex:
+                  metavariable: $BURN
+                  regex: (?i)^(_\w*(burn|transfer|update)\w*|\w*burn\w*)$
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $BAL[$PAIR] -= $X;
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $BAL[$PAIR] = $BAL[$PAIR] - $X;
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $BAL[$PAIR] = $BAL[$PAIR].sub(...);
+                ...
+              }
+      - pattern-either:
+          - pattern: $IFACE($PAIR).sync()
+          - pattern: $PAIR.sync()

@@ -8,6 +8,8 @@ Currently semgrep supports [Solidity](https://semgrep.dev/docs/language-support/
 
 ## Scanning
 
+> **Important:** Some of the rules utilize the [taint mode](https://semgrep.dev/docs/writing-rules/data-flow/taint-mode), which is restricted to the same function in the open-source version of semgrep. To take advantage of intra-procedural taint analysis, you must include the `--pro` flag with each command. Please note that this requires semgrep Pro.
+
 1) By cloning the repository:
 
   ```shell
@@ -135,7 +137,29 @@ compound-precision-loss | Hundred Finance, Midas Finance, Onyx Protocol | In Com
 thirdweb-vulnerability | Swopple Token, TIME Token, NAME Token, HXA Token | In contracts that support Multicall and ERC2771Context an Arbitrary Address Spoofing attack is possible
 exact-balance-check | Generic | Testing the balance of an account as a basis for some action has risks associated with unexpected receipt of ether or another token, including tokens deliberately transfered to cause such tests to fail, as an MEV attack.
 missing-assignment | Generic | Meaningless statement that does not change any values could be a sign of missed security checks or other important changes.
-
+oracle-uses-curve-spot-price | UwU | Oracle uses the get_p() Curve pool function which can be manipulated via flashloan to calculate the asset price
+bad-transferfrom-access-control | Generic | Funds approved by users can be stolen because of improper access control to a transferFrom function
+uniswap-v4-callback-not-protected | Uniswap v4 | Uniswap v4 callback is not protected
+locked-eth-in-contract | Generic | Contract can receive ETH but has no way to withdraw it
+external-call-return-value-not-checked | Generic | The success flag returned by call/delegatecall/staticcall/send is not checked
+checks-effects-interactions | Generic | A state variable is updated after an external call, violating the Checks-Effects-Interactions pattern
+transfer-return-value-not-checked | Generic | The return value of ERC20 transfer()/transferFrom() is not checked
+unsafe-transfer-with-ierc20 | Generic | IERC20.transfer() is used instead of SafeERC20.safeTransfer(), which breaks on tokens that do not return a value
+unsafe-transferfrom-with-ierc20 | Generic | IERC20.transferFrom() is used instead of SafeERC20.safeTransferFrom(), which breaks on tokens that do not return a value
+burn-from-pair-and-sync | FireToken, ZS, BFC, CFC, SATX, BankX, PHX, AIDC | A token burns or moves its own balance out of the AMM pair and calls sync(), letting anyone skew the reserves and drain the pool
+amm-spot-price-oracle | EGD Finance, ATK, GGG, MineSTM, Bvaults, SevenDAO, beatswap | A price is computed from instantaneous AMM state (getReserves, pool balances, slot0, getAmountsOut) and can be manipulated with a flash loan
+flash-loan-callback-not-protected | MoonHacker, MEV bots | A flash-loan / flash-swap / unlock callback does not verify msg.sender, so anyone can call it directly with crafted data
+unprotected-initializer | Generic | An initialize() function sets the owner/admin but has neither an initializer modifier nor an "already initialized" check
+uups-unprotected-upgrade | CoinTips | _authorizeUpgrade()/upgradeTo() has no access control, anyone can replace the implementation
+permit-without-signature-check | Gmua | permit() accepts v, r, s but never verifies the signature
+transferfrom-allowance-not-spent | MEMEMARKET, BSPCX, tcdp | transferFrom() does not check and decrease the caller's allowance for the transferred amount (missing, wrong amount or wrong mapping key)
+weak-randomness | RedKeys, UNIX Gaming, BuddhaTower | Randomness is derived from block variables and can be predicted by a contract in the same transaction
+memory-struct-not-persisted | BONKI Staking | A flag or balance is updated on a memory copy of a storage struct and never written back
+verification-result-ignored | Sodium Wallet | The boolean result of a proof or signature verification call is discarded
+ecrecover-malleable | Generic | Raw signature bytes are used as the replay-protection key, so a malleated signature replays the same authorization
+unprotected-privileged-setter | SubQuery, Crosswise, bitdog | A public set*/change* function overwrites a privileged address (router, forwarder, owner, oracle...) without any access control
+erc4626-missing-allowance-check | RWAVault | withdraw()/redeem() burns the owner's shares without checking that the caller is the owner or has an allowance
+permit-then-transferfrom-arbitrary-owner | Anyswap/Multichain | permit() is called for a caller-chosen owner and token before transferFrom; tokens with a fallback and no permit() accept it silently
 
 ## Gas Optimization Rules
 
@@ -162,8 +186,23 @@ Rule ID | Description
 use-abi-encodecall-instead-of-encodewithselector | To guarantee arguments type safety it is recommended to use `abi.encodeCall` instead of `abi.encodeWithSelector`.
 use-ownable2step | By demanding that the receiver of the owner permissions actively accept via a contract call of its own, `Ownable2Step` and `Ownable2StepUpgradeable` prevent the contract ownership from accidentally being transferred to an address that cannot handle it.
 
+## Go Rules
+
+Rule ID | Description
+--- | ---
+ethereum-filter-without-address | ethereum.FilterQuery has Topics but no Addresses, so it matches look-alike events emitted by any contract
+
 ## Solana Rules
 Rule ID | Description
 --- | ---
 solana-arbitrary-program-call | An attacker may be able to invoke arbitrary programs without address validations
 solana-insecure-account-closing | Writing the CLOSED_ACCOUNT_DISCRIMINATOR to a closed account is crucial to prevent the reuse of the account within the same transaction
+
+## Cairo Rules
+Rule ID | Description
+--- | ---
+lack-of-error-message  | Error message is missing in the assert statement
+tx-origin-authentication | Using `account_contract_address` for authentication is insecure. Use `get_caller_address` or an appropriate method for verifying users.
+view-fn-mutable-state | View function should not be able to modify state
+view-fn-writes | View function should not write to the state
+zero-division | Possible division by zero
