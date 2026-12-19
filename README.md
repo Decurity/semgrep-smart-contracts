@@ -168,6 +168,7 @@ Rule ID | Description
 array-length-outside-loop | Caching the array length outside a loop saves reading it on each iteration, as long as the array's length is not changed during the loop.
 init-variables-with-default-value | Explicitly initializing a variable with its default value costs unnecessary gas.
 state-variable-read-in-a-loop | Replace state variable reads and writes within loops with local variable reads and writes.
+state-variable-can-be-set-to-immutable | A state variable that is assigned once and never modified can be constant or immutable to save gas.
 unnecessary-checked-arithmetic-in-loop | A lot of times there is no risk that the loop counter can overflow. Using Solidity's unchecked block saves the overflow checks.
 use-custom-error-not-require | Consider using custom errors as they are more gas efficient while allowing developers to describe the error in detail using NatSpec.
 use-multiple-require | Using multiple require statements is cheaper than using && multiple check combinations. 

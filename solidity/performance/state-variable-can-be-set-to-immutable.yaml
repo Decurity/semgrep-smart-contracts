@@ -1,6 +1,8 @@
 rules:
   - id: state-variable-can-be-set-to-immutable
     metadata:
+      technology:
+        - solidity
       references:
         - https://twitter.com/0xAsm0d3us/status/1518960501983936512
       category: performance
