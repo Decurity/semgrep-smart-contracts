@@ -5,6 +5,14 @@ rules:
       - solidity
     severity: WARNING
     metadata:
+      technology:
+        - solidity
+      cwe: "CWE-404: Improper Resource Shutdown or Release"
+      confidence: LOW
+      likelihood: LOW
+      impact: MEDIUM
+      subcategory:
+        - audit
       references:
         - https://blog.openzeppelin.com/compound-iii-audit/
         - https://github.com/compound-finance/comet/commit/36816138e15477d0ac487b9d97affc0d296ccc49
