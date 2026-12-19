@@ -1,0 +1,126 @@
+rules:
+  - id: unprotected-initializer
+    message: >-
+      $F() sets up privileged state but can be called by anyone, any number of times: it has no
+      initializer/access-control modifier and no "already initialized" check. An attacker can
+      (re)initialize the contract and take ownership of it.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-665: Improper Initialization"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://docs.openzeppelin.com/upgrades-plugins/writing-upgradeable#initializers
+        - https://github.com/SunWeb3Sec/DeFiHackLabs#20220626-xcarnival---infinite-number-of-times-to-pledge
+    patterns:
+      - pattern-either:
+          - pattern: function $F(...) public {...}
+          - pattern: function $F(...) external {...}
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(initialize|init|initialise|__init|setUp|setup)\w*$
+      - pattern-not: function $F(...) $MODIFIER {...}
+      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not: |
+          function $F(...) {
+            ...
+            require(<... msg.sender ...>, ...);
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            require(<... _msgSender() ...>, ...);
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            if (<... msg.sender ...>) { ... }
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            require(<... $INIT ...>, ...);
+            ...
+            $INIT = ...;
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            if (<... $INIT ...>) { ... }
+            ...
+            $INIT = ...;
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            _checkOwner(...);
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            _checkRole(...);
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            _onlyOwner(...);
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            _requireOwner(...);
+            ...
+          }
+      - pattern-not: |
+          function $F(...) {
+            ...
+            _authorize(...);
+            ...
+          }
+      - pattern-not-regex: super\.
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  function $F(..., address $ARG, ...) {
+                    ...
+                    $OWNER = $ARG;
+                    ...
+                  }
+              - metavariable-regex:
+                  metavariable: $OWNER
+                  regex: (?i)^_?\w*(owner|admin|gov|operator|manager|controller|authority|minter|signer|guardian|keeper|timelock|multisig)\w*$
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                _transferOwnership(...);
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                _grantRole(...);
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                _setupRole(...);
+                ...
+              }
+      - focus-metavariable: $F

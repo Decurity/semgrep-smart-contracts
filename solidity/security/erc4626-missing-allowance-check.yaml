@@ -1,0 +1,47 @@
+rules:
+  - id: erc4626-missing-allowance-check
+    message: >-
+      $F() burns shares of $OWNER and sends the assets to an arbitrary receiver, but never checks that the
+      caller is $OWNER or spends the caller's allowance. Anyone can withdraw any depositor's funds.
+      EIP-4626 requires withdraw/redeem to check the allowance when msg.sender != owner.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-863: Incorrect Authorization"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://eips.ethereum.org/EIPS/eip-4626#withdraw
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - pattern: function $F(uint256 $AMOUNT, address $RECEIVER, address $OWNER) {...}
+          - pattern: function $F(uint $AMOUNT, address $RECEIVER, address $OWNER) {...}
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(withdraw|redeem)$
+      - pattern-not: function $F(...) {}
+      - pattern-not: function $F(...) internal {...}
+      - pattern-not: function $F(...) private {...}
+      - pattern-not-regex: (?i)allowance|allowed|_approve\s*\(|msg\.sender|_msgSender\s*\(|msgSender|super\.|_withdraw\s*\(|_redeem\s*\(|revert Unsupported|onlyOwner|onlyRole|only\w+
+      - pattern-either:
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                _burn($OWNER, ...);
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $BAL[$OWNER] -= ...;
+                ...
+              }
+      - focus-metavariable: $F

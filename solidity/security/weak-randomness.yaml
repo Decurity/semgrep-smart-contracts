@@ -1,0 +1,48 @@
+rules:
+  - id: weak-randomness
+    message: >-
+      A "random" number is derived from block data (timestamp, prevrandao/difficulty, blockhash, number,
+      coinbase). These values are known to a contract executing in the same transaction, so an attacker
+      can compute the outcome first and only play when it wins. Use a VRF or a commit-reveal scheme.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: MEDIUM
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+        - https://docs.chain.link/vrf
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: $X % $N
+              - metavariable-regex:
+                  metavariable: $X
+                  regex: (?s)^((?=.*(keccak256|sha256|sha3)\s*\().*(block\.timestamp|block\.prevrandao|block\.difficulty|block\.coinbase|block\.number|blockhash|\bnow\b|block\.gaslimit).*|\w*\(?\s*(block\.prevrandao|block\.difficulty|block\.coinbase)\s*\)?|\w+\(blockhash\(.*\)\))$
+          - patterns:
+              - pattern-either:
+                  - pattern: $T $RAND = $X;
+                  - pattern: $RAND = $X;
+              - metavariable-regex:
+                  metavariable: $RAND
+                  regex: (?i).*(rand|seed|lucky|winner|lottery|dice|entropy).*
+              - metavariable-regex:
+                  metavariable: $X
+                  regex: (?s)^(?=.*(keccak256|sha256|sha3)\s*\().*(block\.timestamp|block\.prevrandao|block\.difficulty|block\.coinbase|block\.number|blockhash|\bnow\b|block\.gaslimit).*$
+      - pattern-not: $X % 2 ** 32
+      - pattern-not: $X % 2**32
+      - pattern-not: $X % 4294967296
+      - pattern-not: $X % 1 days
+      - pattern-not: $X % 1 hours
+      - pattern-not: $X % 1 weeks
+      - pattern-not: $X % 86400
+      - pattern-not: $X % 3600
+      - pattern-not: $X % 604800
