@@ -2,7 +2,7 @@ rules:
     -
       id: inefficient-state-variable-increment
       message: |
-        <x> += <y> costs more gas than <x> = <x> + <y> for state variables.
+        <x> += <y> (and <x> -= <y>) costs more gas than <x> = <x> + <y> for state variables.
       metadata:
           references:
           - https://gist.github.com/IllIllI000/cbbfb267425b898e5be734d4008d4fe8
@@ -15,6 +15,10 @@ rules:
                 $X += $Y
           - pattern: |
                 $X[...] += $Y
+          - pattern: |
+                $X -= $Y
+          - pattern: |
+                $X[...] -= $Y
         - pattern-either:
           - pattern-inside: |
                 contract $C {

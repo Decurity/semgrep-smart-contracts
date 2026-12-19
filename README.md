@@ -166,6 +166,8 @@ unprotected-mint | Uerii, AK1111 | A mint function can be called by anyone, with
 self-transfer-balance-overwrite | GPU | Sender and recipient balances are cached before being written, so a self-transfer inflates the balance
 tx-origin-authentication | XCarnival | tx.origin is compared with a privileged or user address to authorize an action
 iscontract-check-bypass | HYPR, BTS | A code-size "EOA only" check can be bypassed by calling from a constructor
+chainlink-stale-price | Generic | A Chainlink price is used without checking updatedAt, or the deprecated latestAnswer() is used
+uups-implementation-not-locked | Generic | A UUPS implementation contract does not call _disableInitializers() and can be initialized by anyone
 
 ## Gas Optimization Rules
 
@@ -184,7 +186,7 @@ use-prefix-increment-not-postfix | The prefix increment expression is cheaper in
 use-short-revert-string | Shortening revert strings to fit in 32 bytes will decrease gas costs for deployment and gas costs when the revert condition has been met.
 non-payable-constructor | Consider making constructor payable to save gas.
 non-optimal-variables-swap | Consider swapping variables using `($VAR1, $VAR2) = ($VAR2, $VAR1)` to save gas.
-inefficient-state-variable-increment | <x> += <y> costs more gas than <x> = <x> + <y> for state variables.
+inefficient-state-variable-increment | <x> += <y> (and <x> -= <y>) costs more gas than <x> = <x> + <y> for state variables.
 
 ## Best Practices Rules
 

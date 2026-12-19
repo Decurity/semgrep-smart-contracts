@@ -50,3 +50,15 @@ contract E {
         a[msg.sender] += 4;
     }
 }
+
+contract F {
+    uint256 public a = 10;
+    uint256 public b;
+    function one() public {
+        b = 5;
+        // ruleid: inefficient-state-variable-increment
+        a -= b;
+        // ok: inefficient-state-variable-increment
+        a = a - b;
+    }
+}

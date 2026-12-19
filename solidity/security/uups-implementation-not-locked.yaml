@@ -1,0 +1,31 @@
+rules:
+  - id: uups-implementation-not-locked
+    message: >-
+      $C is a UUPS implementation that never calls _disableInitializers(). The implementation
+      contract itself stays uninitialized, so anyone can call initialize() on it directly and become
+      its owner. With older UUPS versions this allowed upgrading the implementation to a contract
+      that self-destructs, bricking every proxy; it also lets an attacker act as the "official"
+      implementation. Add a constructor that calls _disableInitializers().
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-665: Improper Initialization"
+      confidence: MEDIUM
+      likelihood: LOW
+      impact: MEDIUM
+      subcategory:
+        - audit
+      references:
+        - https://docs.openzeppelin.com/upgrades-plugins/writing-upgradeable#initializing_the_implementation_contract
+        - https://forum.openzeppelin.com/t/uupsupgradeable-vulnerability-post-mortem/15680
+    patterns:
+      - pattern: |
+          contract $C is ..., UUPSUpgradeable, ... {
+            ...
+          }
+      - pattern-not-regex: _disableInitializers|abstract\s+contract|constructor\s*\([^)]*\)[^{]*initializer
+      - focus-metavariable: $C

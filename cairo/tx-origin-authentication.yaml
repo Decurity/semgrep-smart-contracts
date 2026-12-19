@@ -2,7 +2,7 @@ rules:
   - id: tx-origin-authentication
     languages: [cairo]
     message: Using `account_contract_address` for authentication is insecure. Use `get_caller_address` or an appropriate method for verifying users.
-    severity: MEDIUM
+    severity: WARNING
     metadata:
       category: security
       technology:

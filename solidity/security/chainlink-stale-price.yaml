@@ -1,0 +1,30 @@
+rules:
+  - id: chainlink-stale-price
+    message: >-
+      The Chainlink price is used without checking how old it is: updatedAt from latestRoundData()
+      is discarded (or the deprecated latestAnswer() is used). When a feed stops updating, hits its
+      min/max circuit breaker or the L2 sequencer is down, the contract keeps trading, lending and
+      liquidating at a stale price. Check updatedAt against a heartbeat and that the answer is positive.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-672: Operation on a Resource after Expiration or Release"
+      confidence: MEDIUM
+      likelihood: LOW
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://docs.chain.link/data-feeds/api-reference#latestrounddata
+        - https://docs.chain.link/data-feeds#check-the-timestamp-of-the-latest-answer
+    pattern-either:
+      - pattern: (, $P, , , ) = $FEED.latestRoundData();
+      - pattern: (, int256 $P, , , ) = $FEED.latestRoundData();
+      - pattern: (, int $P, , , ) = $FEED.latestRoundData();
+      - pattern: ($R, $P, , , ) = $FEED.latestRoundData();
+      - pattern: (uint80 $R, int256 $P, , , ) = $FEED.latestRoundData();
+      - pattern: $FEED.latestAnswer()

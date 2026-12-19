@@ -26,6 +26,14 @@ rules:
       - pattern: function $F(..., address $ADDR, ..., bytes calldata $DATA, ...) public { ... }
       - pattern: function $F(..., $TYPE calldata $DATA, ...) public { ... }
       - pattern: function $F(..., $TYPE calldata $DATA, ...) external { ... }
+      - pattern: function $F(..., address $ADDR, ..., bytes memory $DATA, ...) external { ... }
+      - pattern: function $F(..., address $ADDR, ..., bytes memory $DATA, ...) public { ... }
+      - pattern: function $F(..., bytes memory $DATA, ..., address $ADDR, ...) external { ... }
+      - pattern: function $F(..., bytes memory $DATA, ..., address $ADDR, ...) public { ... }
+      - pattern: function $F(..., bytes calldata $DATA, ..., address $ADDR, ...) external { ... }
+      - pattern: function $F(..., bytes calldata $DATA, ..., address $ADDR, ...) public { ... }
+      - pattern: function $F(..., $TYPE memory $DATA, ...) public { ... }
+      - pattern: function $F(..., $TYPE memory $DATA, ...) external { ... }
     pattern-sinks:
       - pattern: $ADDR.call($DATA);
       - pattern: $ADDR.call{$VALUE:...}($DATA);
@@ -33,6 +41,13 @@ rules:
       - pattern: $DATA.$ADDR.call($DATA.$CALLDATA);
       - pattern: $DATA.$ADDR.call{$VALUE:...}($DATA.$CALLDATA);
       - pattern: $DATA.$ADDR.call{$VALUE:..., $GAS:...}($DATA.$CALLDATA);
+      - pattern: $ADDR.call.value($VALUE)($DATA);
+      - pattern: $ADDR.functionCall($DATA);
+      - pattern: $ADDR.functionCall($DATA, ...);
+      - pattern: $ADDR.functionCallWithValue($DATA, ...);
+      - pattern: $LIB.functionCall($ADDR, $DATA);
+      - pattern: $LIB.functionCall($ADDR, $DATA, ...);
+      - pattern: $LIB.functionCallWithValue($ADDR, $DATA, ...);
     languages: 
         - solidity
     severity: ERROR
