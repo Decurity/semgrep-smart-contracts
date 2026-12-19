@@ -3,15 +3,21 @@ rules:
     id: proxy-storage-collision
     message: Proxy declares a state var that may override a storage slot of the implementation
     metadata:
+        category: security
+        technology:
+          - solidity
+        cwe: "CWE-787: Out-of-bounds Write"
+        confidence: HIGH
+        likelihood: MEDIUM
+        impact: HIGH
+        subcategory:
+            - vuln
         references:
         - https://blog.audius.co/article/audius-governance-takeover-post-mortem-7-23-22
-        category: security
-        tags:
-        - audius
     patterns:
         - pattern-either:
           - pattern: |
-              contract $CONTRACT is $PROXY {
+              contract $CONTRACT is ..., $PROXY, ... {
                   ...
                   $TYPE $VAR;
                   ...
@@ -21,7 +27,7 @@ rules:
                   ...
               }
           - pattern: |
-              contract $CONTRACT is $PROXY {
+              contract $CONTRACT is ..., $PROXY, ... {
                   ...
                   $TYPE $VAR = ...;
                   ...
@@ -31,7 +37,7 @@ rules:
                   ...
               }
         - pattern-not: |
-            contract $CONTRACT is $PROXY {
+            contract $CONTRACT is ..., $PROXY, ... {
                 $TYPE immutable $VAR;
                 ...
                 constructor(...) {
@@ -40,7 +46,7 @@ rules:
                 ...
             }
         - pattern-not: |
-            contract $CONTRACT is $PROXY {
+            contract $CONTRACT is ..., $PROXY, ... {
                 $TYPE immutable $VAR = ...;
                 ...
                 constructor(...) {
@@ -49,7 +55,7 @@ rules:
                 ...
             }
         - pattern-not: |
-            contract $CONTRACT is $PROXY {
+            contract $CONTRACT is ..., $PROXY, ... {
                 $TYPE constant $VAR = ...;
                 ...
                 constructor(...) {
@@ -63,7 +69,7 @@ rules:
         - metavariable-regex:
             metavariable: $PROXY
             regex: (UpgradeabilityProxy|AdminUpgradeabilityProxy|OwnedUpgrade*abilityProxy|TransparentUpgradeableProxy|ERC1967Proxy)
+        - focus-metavariable: $PROXY
     languages: 
     - solidity
     severity: WARNING
-
