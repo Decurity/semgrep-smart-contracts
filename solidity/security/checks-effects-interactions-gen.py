@@ -3,7 +3,7 @@ TEMPLATE = '''rules:
     id: checks-effects-interactions
     message: The Checks-Effects-Interactions pattern ensures that validation of the request, and changes to the state variables of the contract, are performed before any interactions take place with other contracts. When contracts are implemented this way, the scope for Re-entrancy Attacks is reduced significantly.
     metadata:
-      category: logic
+      category: security
       references:
         - https://entethalliance.org/specs/ethtrust-sl/v1/#req-1-use-c-e-i
     patterns:
@@ -47,7 +47,7 @@ TEMPLATE2 = ''' -
     id: checks-effects-interactions-heuristic
     message: The Checks-Effects-Interactions pattern ensures that validation of the request, and changes to the state variables of the contract, are performed before any interactions take place with other contracts. When contracts are implemented this way, the scope for Re-entrancy Attacks is reduced significantly.
     metadata:
-      category: logic
+      category: security
       references:
         - https://entethalliance.org/specs/ethtrust-sl/v1/#req-1-use-c-e-i
     patterns:
