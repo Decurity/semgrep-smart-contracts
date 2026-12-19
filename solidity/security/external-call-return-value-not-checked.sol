@@ -48,7 +48,7 @@ contract Test {
     }
 
     // function setVars2(address payable _contract, uint _num) public payable {
-    //     // ruleid: external-call-return-value-not-checked
+    //     // todoruleid: external-call-return-value-not-checked
     //      _contract.call(abi.encodeWithSignature("setVars(uint256)", _num));
     // }
 
@@ -60,7 +60,7 @@ contract Test {
     }
 
     // function setVars4(address payable _contract, uint _num) public payable {
-    //     // ruleid: external-call-return-value-not-checked
+    //     // todoruleid: external-call-return-value-not-checked
     //     bool success2 = _contract.send(1 ether);
 
     // }

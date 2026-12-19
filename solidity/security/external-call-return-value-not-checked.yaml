@@ -5,6 +5,15 @@ rules:
       - solidity
     severity: WARNING
     metadata:
+      technology:
+        - solidity
+      category: security
+      cwe: "CWE-252: Unchecked Return Value"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+        - vuln
       references:
         - https://entethalliance.org/specs/ethtrust-sl/v1/#req-1-check-return
       tags:
