@@ -11,6 +11,8 @@ rules:
       impact: MEDIUM
       subcategory:
           - vuln
+      references:
+          - https://cwe.mitre.org/data/definitions/1164.html
     patterns:
       - pattern-either:
         - pattern: |
@@ -25,6 +27,10 @@ rules:
       - pattern-not: $VAR--;
       - pattern-not: ++$VAR;
       - pattern-not: --$VAR;
+      - pattern-not: $VAR[...]++;
+      - pattern-not: $VAR[...]--;
+      - pattern-not: ++$VAR[...];
+      - pattern-not: --$VAR[...];
       - pattern-not: ... = ...;
       - pattern-not: ... += ...;
       - pattern-not: ... -= ...;
