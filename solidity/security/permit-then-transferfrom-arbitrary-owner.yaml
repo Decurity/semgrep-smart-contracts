@@ -1,0 +1,56 @@
+rules:
+  - id: permit-then-transferfrom-arbitrary-owner
+    message: >-
+      $F() calls permit() on a caller-chosen token for a caller-chosen owner $FROM and then pulls $FROM's
+      tokens. Tokens without permit() but with a non-reverting fallback (e.g. WETH) silently accept the
+      call ("phantom permit"), so the transfer spends whatever allowance $FROM has already given to this
+      contract. Only pull from msg.sender, or verify that the allowance was actually set by the permit.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-345: Insufficient Verification of Data Authenticity"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://media.dedaub.com/phantom-functions-and-the-billion-dollar-no-op-c56f062ae49f
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - pattern-inside: function $F(..., address $FROM, ...) public {...}
+          - pattern-inside: function $F(..., address $FROM, ...) external {...}
+      - pattern-either:
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $T.permit($FROM, ...);
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $I($T).permit($FROM, ...);
+                ...
+              }
+      - pattern-either:
+          - pattern: $X.safeTransferFrom($FROM, ...)
+          - pattern: $X.transferFrom($FROM, ...)
+          - pattern: $LIB.safeTransferFrom($TOKEN, $FROM, ...)
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            require(<... $FROM == msg.sender ...>, ...);
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            require(<... msg.sender == $FROM ...>, ...);
+            ...
+          }

@@ -31,3 +31,11 @@ contract Good2 {
         return true;
     }
 }
+contract Bad3 {
+    // ruleid: transferfrom-allowance-not-spent
+    function transferFrom(address from, address to, uint256 value) public returns (bool) {
+        _transfer(from, to, value);
+        _allowed[msg.sender][to] = _allowed[msg.sender][to].sub(value);
+        return true;
+    }
+}

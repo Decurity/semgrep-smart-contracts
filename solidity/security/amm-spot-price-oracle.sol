@@ -23,6 +23,12 @@ contract Vault {
         return uint256(answer);
     }
 
+    function _usdtToA(uint256 usdtAmt) public view returns (uint256) {
+        // ruleid: amm-spot-price-oracle
+        uint[] memory amountOut = router.getAmountsOut(usdtAmt, path);
+        return amountOut[2];
+    }
+
     function addLiquidity(uint256 a) external {
         // ok: amm-spot-price-oracle
         (uint112 r0, uint112 r1, ) = pair.getReserves();
