@@ -312,7 +312,7 @@ rules:
         
     languages: 
       - solidity
-    severity: ERROR
+    severity: INFO
 
  -
     id: checks-effects-interactions-heuristic
@@ -334,10 +334,12 @@ rules:
               <... $WRITE(...) ...>;
               ...
             }
+      - pattern-not-inside: function $F(...) view {...}
+      - pattern-not-inside: function $F(...) pure {...}
       - metavariable-regex:
           metavariable: $WRITE
           regex: (write|change|increase|decrease|delete|remove|add)
     languages: 
       - solidity
-    severity: ERROR
+    severity: INFO
 
