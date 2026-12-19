@@ -1,0 +1,73 @@
+rules:
+  - id: memory-struct-not-persisted
+    message: >-
+      $VAR is a memory copy of the storage value $MAP[...]. Writing $VAR.$FIELD only changes the copy:
+      unless it is written back, the update (e.g. a "claimed"/"withdrawn" flag or a balance) is lost
+      when the function returns, which typically allows the same action to be repeated. Use `storage`.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-665: Improper Initialization"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://docs.soliditylang.org/en/latest/types.html#data-location
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $T memory $VAR = $MAP[$KEY];
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $T memory $VAR = $MAP[$KEY][$KEY2];
+                ...
+              }
+      - pattern-either:
+          - pattern: $VAR.$FIELD = true;
+          - pattern: $VAR.$FIELD = false;
+          - pattern: $VAR.$FIELD = 0;
+          - pattern: $VAR.$FIELD -= $VAL;
+          - pattern: delete $VAR.$FIELD;
+      - pattern-not-inside: function $F(...) view {...}
+      - pattern-not-inside: function $F(...) pure {...}
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            $MAP[...] = $VAR;
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            $MAP[...][...] = $VAR;
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            $ANY.push($VAR);
+            ...
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            return $VAR;
+          }
+      - pattern-not-inside: |
+          function $F(...) {
+            ...
+            $CALL(..., $VAR, ...);
+            ...
+          }

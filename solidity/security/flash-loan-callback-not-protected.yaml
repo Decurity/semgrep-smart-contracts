@@ -1,0 +1,35 @@
+rules:
+  - id: flash-loan-callback-not-protected
+    message: >-
+      Callback $F() does not check who is calling it. Flash-loan, flash-swap and unlock callbacks must verify
+      that msg.sender is the genuine lender/pool/vault (and, where applicable, that the initiator is this
+      contract); otherwise anyone can call the callback directly with crafted data and spend the
+      contract's balance or the allowances granted to it.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs
+        - https://docs.aave.com/developers/guides/flash-loans
+    patterns:
+      - pattern-either:
+          - pattern: function $F(...) public {...}
+          - pattern: function $F(...) external {...}
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(executeOperation|onFlashLoan|receiveFlashLoan|onMorphoFlashLoan|onMorphoSupply|onMorphoRepay|onMorphoLiquidate|callFunction|unlockCallback|lockAcquired|D[A-Z]{2}FlashLoanCall|pancakeCall|pancakeV3SwapCallback|pancakeV3FlashCallback|pancakeV3MintCallback|algebraSwapCallback|algebraFlashCallback|algebraMintCallback|ramsesV2SwapCallback|swapCallback|flashCallback|BiswapCall|apeCall|waultSwapCall|joeCall|solidlyCall|camelotCall)$
+      - pattern-not: function $F(...) $MODIFIER {...}
+      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not: function $F(...) {}
+      - pattern-not-regex: msg\.sender|_msgSender\(|_check\w*\(|_only\w*\(|_require\w*\(|_verify\w*\(|_validate\w*\(|verifyCallback|CallbackValidation
+      - focus-metavariable: $F
