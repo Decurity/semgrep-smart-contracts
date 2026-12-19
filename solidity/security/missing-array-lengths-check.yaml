@@ -11,7 +11,7 @@ rules:
       subcategory:
         - audit
       references:
-        - https://github.com/code-423n4/2022-09-nouns-builder-findings/issues/376
+        - https://docs.soliditylang.org/en/latest/types.html#arrays
       category: security
       tags:
         - array
