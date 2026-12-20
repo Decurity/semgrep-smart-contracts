@@ -1,0 +1,45 @@
+rules:
+  - id: unprotected-swap-to-arbitrary-recipient
+    message: >-
+      $F() can be called by anyone, swaps tokens held by this contract and sends the output to an
+      address chosen by the caller. Nothing in the function pulls tokens from the caller or checks who
+      the caller is, so anyone can swap the contract's balance to themselves. Restrict the caller or
+      send the output to a fixed address.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2024-12/Pledge_exp.sol
+    paths:
+      exclude:
+        - "*[Mm]ock*"
+        - "*[Tt]est*"
+        - "*[Hh]arness*"
+    patterns:
+      - pattern-either:
+          - pattern: function $F(..., address $TO, ...) public {...}
+          - pattern: function $F(..., address $TO, ...) external {...}
+      - pattern-not: function $F(...) $MODIFIER {...}
+      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not: function $F(...) payable {...}
+      - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|\bonly\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|_?verify\w*\(|[tT]ransferFrom|msg\.value|[sS]ignature|[pP]roof|super\.
+      - pattern-inside: |
+          function $F(...) {
+            ...
+            $ROUTER.$SWAP($AMOUNT, $MIN, $PATH, $TO, $DEADLINE);
+            ...
+          }
+      - metavariable-regex:
+          metavariable: $SWAP
+          regex: ^swap(Exact)?Tokens?For(Exact)?(Tokens?|ETH)\w*$
+      - focus-metavariable: $F

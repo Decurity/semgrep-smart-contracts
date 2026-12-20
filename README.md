@@ -149,7 +149,7 @@ unsafe-transferfrom-with-ierc20 | Generic | IERC20.transferFrom() is used instea
 burn-from-pair-and-sync | FireToken, ZS, BFC, CFC, SATX, BankX, PHX, AIDC | A token burns or moves its own balance out of the AMM pair and calls sync(), letting anyone skew the reserves and drain the pool
 amm-spot-price-oracle | EGD Finance, ATK, GGG, MineSTM, Bvaults, SevenDAO, beatswap | A price is computed from instantaneous AMM state (getReserves, pool balances, slot0, getAmountsOut) and can be manipulated with a flash loan
 flash-loan-callback-not-protected | MoonHacker, MEV bots | A flash-loan / flash-swap / unlock callback does not verify msg.sender, so anyone can call it directly with crafted data
-unprotected-initializer | Generic | An initialize() function sets the owner/admin but has neither an initializer modifier nor an "already initialized" check
+unprotected-initializer | DN404, WaleCoin | An initialize() function sets the owner/admin but has neither an initializer modifier nor an "already initialized" check
 uups-unprotected-upgrade | CoinTips | _authorizeUpgrade()/upgradeTo() has no access control, anyone can replace the implementation
 permit-without-signature-check | Gmua | permit() accepts v, r, s but never verifies the signature
 transferfrom-allowance-not-spent | MEMEMARKET, BSPCX, tcdp | transferFrom() does not check and decrease the caller's allowance for the transferred amount (missing, wrong amount or wrong mapping key)
@@ -171,6 +171,9 @@ uups-implementation-not-locked | Generic | A UUPS implementation contract does n
 msg-value-in-loop | MultiTransferSwap, OMPx | msg.value is read inside a loop, so every iteration can use the full amount sent once
 ecrecover-zero-address-not-checked | Port3, BEGO | ecrecover is used without rejecting address(0), which it returns for an invalid signature
 divide-before-multiply | Generic | A division is performed before a multiplication, losing precision
+always-true-sender-check | SuperRare | The caller is compared with two addresses using `!=` joined by `\|\|`, which is always true
+call-target-decoded-from-bytes | Seneca, Size Credit | The target of a low-level call is decoded from a bytes argument and not checked against an allowlist
+unprotected-swap-to-arbitrary-recipient | Pledge | Anyone can swap tokens held by the contract and send the output to an address they choose
 
 ## Gas Optimization Rules
 

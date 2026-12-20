@@ -105,6 +105,40 @@ rules:
               - metavariable-regex:
                   metavariable: $OWNER
                   regex: (?i)^_?\w*(owner|admin|gov|operator|manager|controller|authority|minter|signer|guardian|keeper|timelock|multisig)\w*$
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        $OWNER = msg.sender;
+                        ...
+                      }
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        $OWNER = _msgSender();
+                        ...
+                      }
+              - metavariable-regex:
+                  metavariable: $OWNER
+                  regex: (?i)^_?\w*(owner|admin|gov|operator|manager|controller|authority|minter|signer|guardian|keeper|timelock|multisig)\w*$
+          - patterns:
+              - pattern-either:
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        $SETOWNER(msg.sender);
+                        ...
+                      }
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        $SETOWNER(_msgSender());
+                        ...
+                      }
+              - metavariable-regex:
+                  metavariable: $SETOWNER
+                  regex: (?i)^_?\w*(owner|admin)\w*$
           - pattern-inside: |
               function $F(...) {
                 ...
