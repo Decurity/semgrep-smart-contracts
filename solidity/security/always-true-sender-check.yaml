@@ -21,12 +21,59 @@ rules:
       references:
         - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2025-07/SuperRare_exp.sol
         - https://blog.solidityscan.com/superrare-hack-analysis-488d544d89e0
-    patterns:
-      - pattern-either:
-          - pattern: $S != $A || $S != $B
-          - pattern: $A != $S || $S != $B
-          - pattern: $S != $A || $B != $S
-          - pattern: $A != $S || $B != $S
-      - metavariable-regex:
-          metavariable: $S
-          regex: ^(msg\.sender|tx\.origin|_msgSender\(\)|msgSender\(\))$
+    # Older Semgrep versions do not bind a metavariable to a call expression inside `||`,
+    # so the variants with calls are spelled out.
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $S != $A || $S != $B
+              - pattern: $S != $A || $B != $S
+              - pattern: $A != $S || $S != $B
+              - pattern: $A != $S || $B != $S
+              - pattern: $S != $A || $S != $FB(...)
+              - pattern: $S != $A || $FB(...) != $S
+              - pattern: $A != $S || $S != $FB(...)
+              - pattern: $A != $S || $FB(...) != $S
+              - pattern: $S != $FA(...) || $S != $B
+              - pattern: $S != $FA(...) || $B != $S
+              - pattern: $FA(...) != $S || $S != $B
+              - pattern: $FA(...) != $S || $B != $S
+              - pattern: $S != $FA(...) || $S != $FB(...)
+              - pattern: $S != $FA(...) || $FB(...) != $S
+              - pattern: $FA(...) != $S || $S != $FB(...)
+              - pattern: $FA(...) != $S || $FB(...) != $S
+          - metavariable-regex:
+              metavariable: $S
+              regex: ^(msg\.sender|tx\.origin)$
+      - pattern: _msgSender() != $A || _msgSender() != $B
+      - pattern: _msgSender() != $A || $B != _msgSender()
+      - pattern: $A != _msgSender() || _msgSender() != $B
+      - pattern: $A != _msgSender() || $B != _msgSender()
+      - pattern: _msgSender() != $A || _msgSender() != $FB(...)
+      - pattern: _msgSender() != $A || $FB(...) != _msgSender()
+      - pattern: $A != _msgSender() || _msgSender() != $FB(...)
+      - pattern: $A != _msgSender() || $FB(...) != _msgSender()
+      - pattern: _msgSender() != $FA(...) || _msgSender() != $B
+      - pattern: _msgSender() != $FA(...) || $B != _msgSender()
+      - pattern: $FA(...) != _msgSender() || _msgSender() != $B
+      - pattern: $FA(...) != _msgSender() || $B != _msgSender()
+      - pattern: _msgSender() != $FA(...) || _msgSender() != $FB(...)
+      - pattern: _msgSender() != $FA(...) || $FB(...) != _msgSender()
+      - pattern: $FA(...) != _msgSender() || _msgSender() != $FB(...)
+      - pattern: $FA(...) != _msgSender() || $FB(...) != _msgSender()
+      - pattern: msgSender() != $A || msgSender() != $B
+      - pattern: msgSender() != $A || $B != msgSender()
+      - pattern: $A != msgSender() || msgSender() != $B
+      - pattern: $A != msgSender() || $B != msgSender()
+      - pattern: msgSender() != $A || msgSender() != $FB(...)
+      - pattern: msgSender() != $A || $FB(...) != msgSender()
+      - pattern: $A != msgSender() || msgSender() != $FB(...)
+      - pattern: $A != msgSender() || $FB(...) != msgSender()
+      - pattern: msgSender() != $FA(...) || msgSender() != $B
+      - pattern: msgSender() != $FA(...) || $B != msgSender()
+      - pattern: $FA(...) != msgSender() || msgSender() != $B
+      - pattern: $FA(...) != msgSender() || $B != msgSender()
+      - pattern: msgSender() != $FA(...) || msgSender() != $FB(...)
+      - pattern: msgSender() != $FA(...) || $FB(...) != msgSender()
+      - pattern: $FA(...) != msgSender() || msgSender() != $FB(...)
+      - pattern: $FA(...) != msgSender() || $FB(...) != msgSender()
