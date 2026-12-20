@@ -26,4 +26,20 @@ contract Token is ERC20 {
         underlying.safeTransferFrom(to, address(this), amount);
         _mint(to, amount);
     }
+    // ruleid: unprotected-mint
+    function mint() public returns (bool) {
+        _mint(msg.sender, 100000000000000000);
+        return true;
+    }
+    // ok: unprotected-mint
+    function mint(uint256 shares) external {
+        asset.safeTransferFrom(msg.sender, address(this), shares);
+        _mint(msg.sender, shares);
+    }
+    // ok: unprotected-mint
+    function mintOnce() external {
+        require(!claimed[msg.sender], "claimed");
+        claimed[msg.sender] = true;
+        _mint(msg.sender, 1e18);
+    }
 }

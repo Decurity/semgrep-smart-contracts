@@ -1,0 +1,85 @@
+rules:
+  - id: call-target-decoded-from-bytes
+    message: >-
+      The target of this low-level call is decoded from an opaque bytes argument and is not checked
+      against an allowlist. If that argument can come from a user, the contract can be made to call
+      any contract as itself, for example transferFrom() on a token that other users have approved to
+      this contract. Restrict the target to an allowlist (a blocklist is not enough), or restrict the
+      function selector.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-20: Improper Input Validation"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2024-02/Seneca_exp.sol
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2025-08/SizeFlashLoanLooping_exp.sol
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern-either:
+                  - pattern: $T.call(...)
+                  - pattern: '$T.call{$K: ...}(...)'
+                  - pattern: $T.delegatecall(...)
+                  - pattern: $T.functionCall(...)
+                  - pattern: $T.functionCallWithValue(...)
+              - metavariable-regex:
+                  metavariable: $T
+                  regex: ^\w+$
+              - pattern-inside: |
+                  function $F(...) {
+                    ...
+                    $TUPLE = abi.decode(...);
+                    ...
+                  }
+              - metavariable-regex:
+                  metavariable: $TUPLE
+                  regex: ^\((.*,)?\s*address\s+(payable\s+)?\w+\s*(,.*)?\)$
+              - pattern-not-inside: |
+                  function $F(..., $TYPE $T, ...) {
+                    ...
+                  }
+          - patterns:
+              - pattern-either:
+                  - pattern: $P.$T.call(...)
+                  - pattern: '$P.$T.call{$K: ...}(...)'
+                  - pattern: $P.$T.delegatecall(...)
+                  - pattern: $P.$T.functionCall(...)
+                  - pattern: $P.$T.functionCallWithValue(...)
+              - pattern-inside: |
+                  function $F(...) {
+                    ...
+                    $TYPE memory $P = abi.decode(...);
+                    ...
+                  }
+      - pattern-not: $ANY.$CALL("")
+      - pattern-not: '$ANY.call{$K: ...}("")'
+      - pattern-not: $ANY.$CALL(abi.$ENCODE(...), ...)
+      - pattern-not: '$ANY.call{$K: ...}(abi.$ENCODE(...))'
+      - pattern-not-inside:
+          patterns:
+            - pattern-inside: |
+                function $F(...) {
+                  ...
+                  require($COND, ...);
+                  ...
+                }
+            - metavariable-regex:
+                metavariable: $COND
+                regex: ^[\w.]+\[[\w.]+\](\s*==\s*true)?$
+            - metavariable-pattern:
+                metavariable: $COND
+                patterns:
+                  - pattern-either:
+                      - pattern: $ALLOWED[$T]
+                      - pattern: $ALLOWED[$P.$T]
+                      - pattern: $ALLOWED[$T] == true
+                      - pattern: $ALLOWED[$P.$T] == true

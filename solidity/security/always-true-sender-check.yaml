@@ -1,0 +1,34 @@
+rules:
+  - id: always-true-sender-check
+    message: >-
+      This compares the caller with two different addresses using `!=` joined by `||`. The caller can
+      never equal both at once, so the expression is always true: inside require() the check never
+      fails and anyone can call the function, and inside `if (...) revert` it always reverts. Join the
+      comparisons with `&&` (or use `==` with `||`).
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-571: Expression is Always True"
+      confidence: HIGH
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2025-07/SuperRare_exp.sol
+        - https://blog.solidityscan.com/superrare-hack-analysis-488d544d89e0
+    patterns:
+      - pattern-either:
+          - pattern: $S != $A || $S != $B
+          - pattern: $A != $S || $S != $B
+          - pattern: $S != $A || $B != $S
+          - pattern: $A != $S || $B != $S
+      - metavariable-regex:
+          metavariable: $S
+          regex: ^(msg\.sender|tx\.origin|_msgSender\(\)|msgSender\(\))$
+      - pattern-not: $X != $SAME || $X != $SAME
+      - pattern-not: $SAME != $X || $SAME != $X

@@ -56,4 +56,29 @@ contract Safe1 {
     function initialize(uint256 fee) internal {
         owner = msg.sender;
     }
+
+    // ruleid: unprotected-initializer
+    function init(address initToken, uint256 initPeriods) public {
+        token = initToken;
+        periods = initPeriods;
+        owner = _msgSender();
+    }
+
+    // ruleid: unprotected-initializer
+    function initialize(address _dexRouter) public {
+        initializeOwner(msg.sender);
+        router = _dexRouter;
+    }
+
+    // ok: unprotected-initializer
+    function initialize(uint256 fee_) public {
+        require(!initialized, "already");
+        initialized = true;
+        owner = msg.sender;
+    }
+
+    // ok: unprotected-initializer
+    function initStats(uint256 fee_) public {
+        lastCaller = msg.sender;
+    }
 }

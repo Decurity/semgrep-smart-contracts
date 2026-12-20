@@ -35,18 +35,35 @@ rules:
       - pattern-not: function $F(...) $MODIFIER {...}
       - pattern-not: function $F(...) $MODIFIER(...) {...}
       - pattern-not: function $F(...) payable {...}
-      - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|\bonly\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|_?verify\w*\(|recover|super\.|revert|require\s*\(|assert\s*\(|[tT]ransferFrom|msg\.value|[sS]ignature|[pP]roof
       - pattern-either:
-          - pattern-inside: |
-              function $F(...) {
-                ...
-                _mint(...);
-                ...
-              }
-          - pattern-inside: |
-              function $F(...) {
-                ...
-                $BAL[$TO] += $AMT;
-                ...
-              }
+          - patterns:
+              - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|\bonly\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|_?verify\w*\(|recover|super\.|revert|require\s*\(|assert\s*\(|[tT]ransferFrom|msg\.value|[sS]ignature|[pP]roof
+              - pattern-either:
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        _mint(...);
+                        ...
+                      }
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        $BAL[$TO] += $AMT;
+                        ...
+                      }
+          - patterns:
+              - pattern-not-regex: tx\.origin|_check\w*\(|\bonly\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|_?verify\w*\(|recover|super\.|revert|require\s*\(|assert\s*\(|[tT]ransferFrom|msg\.value|[sS]ignature|[pP]roof|\[\s*(msg\.sender|_msgSender\(\))|\bif\s*\(|block\.
+              - pattern-either:
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        _mint(msg.sender, ...);
+                        ...
+                      }
+                  - pattern-inside: |
+                      function $F(...) {
+                        ...
+                        _mint(_msgSender(), ...);
+                        ...
+                      }
       - focus-metavariable: $F
