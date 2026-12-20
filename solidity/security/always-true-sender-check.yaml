@@ -30,5 +30,3 @@ rules:
       - metavariable-regex:
           metavariable: $S
           regex: ^(msg\.sender|tx\.origin|_msgSender\(\)|msgSender\(\))$
-      - pattern-not: $X != $SAME || $X != $SAME
-      - pattern-not: $SAME != $X || $SAME != $X
