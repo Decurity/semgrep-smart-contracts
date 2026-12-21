@@ -1,0 +1,30 @@
+rules:
+  - id: solana-pyth-unchecked-price
+    message: >-
+      This reads a Pyth price with an `_unchecked` getter (or the deprecated get_current_price),
+      which returns the last stored price no matter how old it is. If the feed stops updating, the
+      program keeps using a stale price, which can be exploited for under-collateralized borrowing or
+      unfair liquidations. Use get_price_no_older_than() / get_ema_price_no_older_than(), or check
+      publish_time and the confidence interval yourself.
+    severity: WARNING
+    languages:
+      - rust
+    metadata:
+      category: security
+      technology:
+        - solana
+        - rust
+        - anchor
+      cwe: "CWE-672: Operation on a Resource after Expiration or Release"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://docs.pyth.network/price-feeds/best-practices
+        - https://docs.rs/pyth-sdk-solana/latest/pyth_sdk_solana/
+    pattern-either:
+      - pattern: $FEED.get_price_unchecked(...)
+      - pattern: $FEED.get_ema_price_unchecked(...)
+      - pattern: $FEED.get_current_price()

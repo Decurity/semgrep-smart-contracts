@@ -1,0 +1,35 @@
+rules:
+  - id: solana-duplicate-mutable-accounts
+    message: >-
+      `$A` and `$B` are two accounts of the same type `$T` and no constraint requires them to be
+      different. A caller can pass the same account for both, so an instruction that debits one and
+      credits the other, or updates them one after the other, operates twice on a single account. Add
+      `#[account(constraint = $A.key() != $B.key())]`, or compare the keys in the handler.
+    severity: WARNING
+    languages:
+      - rust
+    metadata:
+      category: security
+      technology:
+        - solana
+        - rust
+        - anchor
+      cwe: "CWE-694: Use of Multiple Resources with Duplicate Identifier"
+      confidence: LOW
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+        - audit
+      references:
+        - https://github.com/coral-xyz/sealevel-attacks/tree/master/programs/6-duplicate-mutable-accounts
+    patterns:
+      - pattern-either:
+          - pattern: |
+              struct $S<'info> { ..., $A: Account<'info, $T>, ..., $B: Account<'info, $T>, ... }
+          - pattern: |
+              struct $S<'info> { ..., pub $A: Account<'info, $T>, ..., pub $B: Account<'info, $T>, ... }
+      - metavariable-regex:
+          metavariable: $T
+          regex: ^(?!(TokenAccount|Mint)$).*$
+      - pattern-not-regex: constraint\s*=[^\]]*!=|seeds\s*=
+      - focus-metavariable: $B
