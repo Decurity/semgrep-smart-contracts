@@ -33,4 +33,23 @@ contract Vault {
         // ok: amm-spot-price-oracle
         (uint112 r0, uint112 r1, ) = pair.getReserves();
     }
+
+    // ruleid: amm-spot-price-oracle
+    function redeem(uint256 amount) external {
+        address[] memory path = new address[](2);
+        path[0] = address(token);
+        path[1] = address(usdc);
+        uint256[] memory a = router.getAmountsOut(amount, path);
+        token.burnFrom(msg.sender, amount);
+        usdc.transfer(msg.sender, a[1]);
+    }
+
+    // ok: amm-spot-price-oracle
+    function sellForUsdc(uint256 amount) external {
+        address[] memory path = new address[](2);
+        path[0] = address(token);
+        path[1] = address(usdc);
+        uint256[] memory a = router.getAmountsOut(amount, path);
+        router.swapExactTokensForTokens(amount, a[1] * 99 / 100, path, msg.sender, block.timestamp);
+    }
 }

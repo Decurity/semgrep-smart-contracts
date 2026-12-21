@@ -28,8 +28,18 @@ rules:
       - metavariable-regex:
           metavariable: $F
           regex: ^(executeOperation|onFlashLoan|receiveFlashLoan|onMorphoFlashLoan|onMorphoSupply|onMorphoRepay|onMorphoLiquidate|callFunction|unlockCallback|lockAcquired|D[A-Z]{2}FlashLoanCall|pancakeCall|pancakeV3SwapCallback|pancakeV3FlashCallback|pancakeV3MintCallback|algebraSwapCallback|algebraFlashCallback|algebraMintCallback|ramsesV2SwapCallback|swapCallback|flashCallback|BiswapCall|apeCall|waultSwapCall|joeCall|solidlyCall|camelotCall)$
-      - pattern-not: function $F(...) $MODIFIER {...}
-      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIER {...}
+            - metavariable-regex:
+                metavariable: $MODIFIER
+                regex: ^(?!payable$).+$
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIERCALL(...) {...}
+            - metavariable-regex:
+                metavariable: $MODIFIERCALL
+                regex: ^(?!payable$).+$
       - pattern-not: function $F(...) {}
       - pattern-not-regex: msg\.sender|_msgSender\(|_check\w*\(|_only\w*\(|_require\w*\(|_verify\w*\(|_validate\w*\(|verifyCallback|CallbackValidation
       - focus-metavariable: $F

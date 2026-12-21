@@ -27,8 +27,18 @@ rules:
       - metavariable-regex:
           metavariable: $F
           regex: ^(initialize|init|initialise|__init|setUp|setup)\w*$
-      - pattern-not: function $F(...) $MODIFIER {...}
-      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIER {...}
+            - metavariable-regex:
+                metavariable: $MODIFIER
+                regex: ^(?!payable$).+$
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIERCALL(...) {...}
+            - metavariable-regex:
+                metavariable: $MODIFIERCALL
+                regex: ^(?!payable$).+$
       - pattern-not: |
           function $F(...) {
             ...

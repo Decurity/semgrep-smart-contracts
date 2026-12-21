@@ -28,7 +28,17 @@ rules:
       - metavariable-regex:
           metavariable: $F
           regex: ^(_authorizeUpgrade|upgradeTo|upgradeToAndCall|upgradeImplementation|setImplementation|diamondCut)$
-      - pattern-not: function $F(...) $MODIFIER {...}
-      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIER {...}
+            - metavariable-regex:
+                metavariable: $MODIFIER
+                regex: ^(?!payable$).+$
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIERCALL(...) {...}
+            - metavariable-regex:
+                metavariable: $MODIFIERCALL
+                regex: ^(?!payable$).+$
       - pattern-not-regex: msg\.sender|_msgSender\(|_check\w*\(|_only\w*\(|_require\w*\(|(?<!function )_auth\w*\(|_before\w*\(|enforceIs\w*\(|revert|require\s*\(|super\.
       - focus-metavariable: $F

@@ -22,34 +22,67 @@ rules:
       references:
         - https://github.com/SunWeb3Sec/DeFiHackLabs
         - https://docs.uniswap.org/contracts/v2/concepts/core-concepts/oracles
-    patterns:
-      - pattern-inside: |
-          function $F(...) {
-            ...
-          }
-      - metavariable-regex:
-          metavariable: $F
-          regex: ^_?\w*([pP]rice|[eE]xchange[rR]ate|[vV]alue|[wW]orth|[rR]ateOf|[qQ]uote|[cC]onvert|[eE]quivalent|[a-z0-9]To[A-Z]|[uU]sd[A-Z]|In[uU]sd|InU|[eE]stimate)\w*$
-      - metavariable-regex:
-          metavariable: $F
-          regex: (?i)^(?!.*(cumulative|twap|average|impact|update|oracle|consult|observe|sqrt)).*$
-      - pattern-either:
-          - pattern: $PAIR.getReserves()
-          - pattern: $POOL.slot0()
-          - pattern: $ROUTER.getAmountsOut(...)
-          - pattern: $ROUTER.getAmountOut(...)
-          - patterns:
-              - pattern: $TOKEN.balanceOf($LP)
-              - metavariable-regex:
-                  metavariable: $LP
-                  regex: (?i).*(pair|pool|lp\b|_lp|uniswap|pancake).*
-      - pattern-not-inside: |
-          contract $C {
-            ...
-            function getReserves(...) {...}
-            ...
-          }
-      - pattern-not-inside: |
-          library $L {
-            ...
-          }
+    pattern-either:
+      - patterns:
+            - pattern-inside: |
+                function $F(...) {
+                  ...
+                }
+            - metavariable-regex:
+                metavariable: $F
+                regex: ^_?\w*([pP]rice|[eE]xchange[rR]ate|[vV]alue|[wW]orth|[rR]ateOf|[qQ]uote|[cC]onvert|[eE]quivalent|[a-z0-9]To[A-Z]|[uU]sd[A-Z]|In[uU]sd|InU|[eE]stimate)\w*$
+            - metavariable-regex:
+                metavariable: $F
+                regex: (?i)^(?!.*(cumulative|twap|average|impact|update|oracle|consult|observe|sqrt)).*$
+            - pattern-either:
+                - pattern: $PAIR.getReserves()
+                - pattern: $POOL.slot0()
+                - pattern: $ROUTER.getAmountsOut(...)
+                - pattern: $ROUTER.getAmountOut(...)
+                - patterns:
+                    - pattern: $TOKEN.balanceOf($LP)
+                    - metavariable-regex:
+                        metavariable: $LP
+                        regex: (?i).*(pair|pool|lp\b|_lp|uniswap|pancake).*
+            - pattern-not-inside: |
+                contract $C {
+                  ...
+                  function getReserves(...) {...}
+                  ...
+                }
+            - pattern-not-inside: |
+                library $L {
+                  ...
+                }
+      # A router quote stored and used in a function that is not named like a price getter and
+      # does no swap: the quote is being used as a price.
+      - patterns:
+          - pattern: function $F(...) {...}
+          - pattern-not-regex: (?i)swap|slippage|min(imum)?_?(out|amount|received|return)|amount_?out_?min|liquidity|zap
+          - metavariable-regex:
+              metavariable: $F
+              regex: ^(?!_?\w*([pP]rice|[eE]xchange[rR]ate|[vV]alue|[wW]orth|[rR]ateOf|[qQ]uote|[cC]onvert|[eE]quivalent|[a-z0-9]To[A-Z]|[uU]sd[A-Z]|In[uU]sd|InU|[eE]stimate)\w*$).*$
+          - pattern-either:
+              - pattern-inside: |
+                  function $F(...) {
+                    ...
+                    $X = $ROUTER.getAmountsOut(...);
+                    ...
+                  }
+              - pattern-inside: |
+                  function $F(...) {
+                    ...
+                    $T $X = $ROUTER.getAmountsOut(...);
+                    ...
+                  }
+              - pattern-inside: |
+                  function $F(...) {
+                    ...
+                    return $ROUTER.getAmountsOut(...)[$I];
+                    ...
+                  }
+          - pattern-not-inside: |
+              library $L {
+                ...
+              }
+          - focus-metavariable: $F

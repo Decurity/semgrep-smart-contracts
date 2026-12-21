@@ -24,4 +24,14 @@ contract B is UUPSUpgradeable {
     function upgradeTo(address impl) external ifAdmin {
         _upgradeTo(impl);
     }
+
+    // ruleid: uups-unprotected-upgrade
+    function upgradeToAndCall(address impl, bytes calldata data) external payable {
+        _setImplementation(impl);
+    }
+
+    // ok: uups-unprotected-upgrade
+    function upgradeToAndCall(address impl, bytes memory data) public payable onlyProxyAdmin {
+        _setImplementation(impl);
+    }
 }

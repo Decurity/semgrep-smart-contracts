@@ -42,4 +42,10 @@ contract Good {
         _checkLender();
         return OK;
     }
+
+    // ruleid: flash-loan-callback-not-protected
+    function pancakeCall(address sender, uint256 amount0, uint256 amount1, bytes calldata data) external payable {
+        (address pool, uint256 amt) = abi.decode(data, (address, uint256));
+        IERC20(pool).transfer(pool, amt);
+    }
 }
