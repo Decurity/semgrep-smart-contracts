@@ -24,9 +24,8 @@ rules:
       - pattern-either:
           - pattern: function $F(..., address $ARG, ...) public {...}
           - pattern: function $F(..., address $ARG, ...) external {...}
-      - metavariable-regex:
-          metavariable: $F
-          regex: (?i)^(set|change|update|transfer|replace|modify)\w*(owner|admin|router|forwarder|oracle|signer|operator|manager|controller|governance|governor|minter|keeper|treasury|feeTo|feeReceiver|feeAddress|feeWallet|implementation|factory|pair|vault|bridge|validator|verifier|guardian|authority|wallet|address|reward)\w*$
+          - pattern: function $F(..., address payable $ARG, ...) public {...}
+          - pattern: function $F(..., address payable $ARG, ...) external {...}
       - pattern-not:
           patterns:
             - pattern: function $F(...) $MODIFIER {...}
@@ -39,13 +38,32 @@ rules:
             - metavariable-regex:
                 metavariable: $MODIFIERCALL
                 regex: ^(?!payable$).+$
-      - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|\bonly\w*\(|\bcheck\w*\(|\brequire\w*\(|enforce\w*\(|\bauth\w*\(|super\.|revert|require\s*\(|assert\s*\(|LibDiamond
-      - pattern-inside: |
-          function $F(..., address $ARG, ...) {
-            ...
-            $VAR = $ARG;
-            ...
-          }
+      - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|\bonly\w*\(|\bcheck\w*\(|\brequire\w+\(|enforce\w*\(|\bauth\w*\(|super\.|revert|require\s*\((?!\s*\w+\s*!=\s*address\(\s*0\s*\)\s*[,)])|assert\s*\(|LibDiamond
+      - pattern-either:
+          - patterns:
+              - pattern-inside: |
+                  function $F(..., $ARGTYPE $ARG, ...) {
+                    ...
+                    $VAR = $ARG;
+                    ...
+                  }
+              - metavariable-regex:
+                  metavariable: $F
+                  regex: (?i)^(set|change|update|transfer|replace|modify)\w*(owner|admin|router|forwarder|oracle|signer|operator|manager|controller|governance|governor|minter|keeper|treasury|feeTo|feeReceiver|feeAddress|feeWallet|implementation|factory|pair|vault|bridge|validator|verifier|guardian|authority|wallet|address|reward)\w*$
+          # a generically named setter (set, update, ...) that writes a privileged address variable
+          - patterns:
+              - pattern-inside: |
+                  function $F(..., $ARGTYPE $ARG, ...) {
+                    ...
+                    $VAR = $ARG;
+                    ...
+                  }
+              - metavariable-regex:
+                  metavariable: $F
+                  regex: (?i)^(set|change|update)\w*$
+              - metavariable-regex:
+                  metavariable: $VAR
+                  regex: (?i)^_?\w*(owner|admin|router|forwarder|oracle|signer|operator|manager|controller|governance|governor|minter|keeper|treasury|feeTo|feeReceiver|feeAddress|feeWallet|implementation|factory|vault|bridge|validator|verifier|guardian|authority|withdrawAddress|\w*wallet)$
       - pattern-not-inside: |
           library $L {
             ...
