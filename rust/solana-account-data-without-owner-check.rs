@@ -52,3 +52,35 @@ pub struct LogMessage<'info> {
     token: AccountInfo<'info>,
     authority: Signer<'info>,
 }
+
+pub fn process_switch(program_id: &Pubkey, accounts: &[AccountInfo]) -> ProgramResult {
+    let accounts_iter = &mut accounts.iter();
+    let power = next_account_info(accounts_iter)?;
+    // ruleid: solana-account-data-without-owner-check
+    let mut power_status = PowerStatus::try_from_slice(&power.data.borrow())?;
+    power_status.is_on = !power_status.is_on;
+    Ok(())
+}
+
+pub fn process_switch_checked(program_id: &Pubkey, accounts: &[AccountInfo]) -> ProgramResult {
+    let accounts_iter = &mut accounts.iter();
+    let power = next_account_info(accounts_iter)?;
+    if power.owner != program_id {
+        return Err(ProgramError::IncorrectProgramId);
+    }
+    // ok: solana-account-data-without-owner-check
+    let mut power_status = PowerStatus::try_from_slice(&power.data.borrow())?;
+    power_status.is_on = !power_status.is_on;
+    Ok(())
+}
+
+pub fn process_reserve(obligation: &Obligation, accounts: &[AccountInfo]) -> ProgramResult {
+    let accounts_iter = &mut accounts.iter();
+    let reserve_info = next_account_info(accounts_iter)?;
+    // ok: solana-account-data-without-owner-check
+    let reserve = Reserve::unpack(&reserve_info.data.borrow())?;
+    if obligation.deposit_reserve != *reserve_info.key {
+        return Err(LendingError::InvalidAccountInput.into());
+    }
+    Ok(())
+}
