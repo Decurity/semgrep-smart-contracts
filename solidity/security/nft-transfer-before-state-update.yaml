@@ -1,0 +1,78 @@
+rules:
+  - id: nft-transfer-before-state-update
+    message: >-
+      An NFT is sent out of this contract with safeTransferFrom() before the function finishes its
+      accounting (clearing the stake record or paying out tokens), and the function has no reentrancy
+      guard. safeTransferFrom() calls onERC721Received / onERC1155Received on the recipient, which can
+      re-enter this function while the old state is still in place and withdraw or get paid again.
+      Update state before the transfer, or add a nonReentrant modifier.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-841: Improper Enforcement of Behavioral Workflow"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2024-01/NBLGAME_exp.sol
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2024-02/SMOOFSStaking_exp.sol
+    paths:
+      exclude:
+        - "*[Mm]ock*"
+        - "*[Tt]est*"
+        - "*[Hh]arness*"
+    patterns:
+      - pattern: $NFT.safeTransferFrom(address(this), $TO, ...);
+      - pattern-either:
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              $TOKEN.transfer(...);
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              $TOKEN.safeTransfer(...);
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              delete $X;
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              $M[$K] = $V;
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              $M[$K].$FLD = $V;
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              $M[$K] -= $V;
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              $M[$K].$FLD -= $V;
+          - pattern-inside: |
+              $NFT.safeTransferFrom(address(this), $TO, ...);
+              ...
+              $ARR.pop();
+      - pattern-not-inside: |
+          function $F(...) nonReentrant {...}
+      - pattern-not-inside: |
+          function $F(...) lock {...}
+      - pattern-not-inside: |
+          function $F(...) onlyOwner {...}
+      - pattern-not-inside: |
+          function $F(...) internal {...}
+      - pattern-not-inside: |
+          function $F(...) private {...}
+      - pattern-not-inside: |
+          library $L {
+            ...
+          }

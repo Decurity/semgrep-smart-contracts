@@ -1,0 +1,25 @@
+rules:
+  - id: access-control-modifier-commented-out
+    message: >-
+      The access-control modifier of this function appears only inside a comment, so it is not
+      applied and anyone can call the function. This usually happens when a modifier is disabled for
+      testing and never restored. Put the modifier back in the function header.
+    severity: WARNING
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2025-04/bitdog_exp.sol
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2023-11/AIS_exp.sol
+    patterns:
+      - pattern-regex: function\s+\w+\s*\([^)]*\)[^{;]*\{?[ \t]*(/\*+\s*(only[A-Z]\w*|auth|requiresAuth)\b|//+\s*(only[A-Z]\w*|auth|requiresAuth)[ \t]*(\(\s*\))?[ \t{]*\r?$)
+      - pattern-not-regex: function\s+\w+\s*\([^)]*\)[^{;/]*\b(only[A-Z]\w*|auth|requiresAuth|internal|private)\b

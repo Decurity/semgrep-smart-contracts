@@ -158,7 +158,7 @@ memory-struct-not-persisted | BONKI Staking | A flag or balance is updated on a 
 verification-result-ignored | Sodium Wallet | The boolean result of a proof or signature verification call is discarded
 ecrecover-malleable | Generic | Raw signature bytes are used as the replay-protection key, so a malleated signature replays the same authorization
 missing-array-lengths-check | Generic | A function takes several arrays but never checks their lengths
-unprotected-privileged-setter | SubQuery, Crosswise, bitdog | A public set*/change* function overwrites a privileged address (router, forwarder, owner, oracle...) without any access control
+unprotected-privileged-setter | SubQuery, Crosswise, BetaPresale | A public set*/change* function overwrites a privileged address (router, forwarder, owner, oracle...) without any access control
 erc4626-missing-allowance-check | RWAVault | withdraw()/redeem() burns the owner's shares without checking that the caller is the owner or has an allowance
 permit-then-transferfrom-arbitrary-owner | Anyswap/Multichain | permit() is called for a caller-chosen owner and token before transferFrom; tokens with a fallback and no permit() accept it silently
 arbitrary-token-approval | DEPUSDT, LEVUSDC | A public function approves a caller-chosen spender for a caller-chosen token held by the contract
@@ -176,6 +176,8 @@ call-target-decoded-from-bytes | Seneca, Size Credit | The target of a low-level
 unprotected-swap-to-arbitrary-recipient | Pledge | Anyone can swap tokens held by the contract and send the output to an address they choose
 bridge-receive-callback-not-protected | AK1111 | A cross-chain message callback (lzReceive, sgReceive, ccipReceive, ...) does not check that the caller is the bridge endpoint
 transferfrom-from-arbitrary-address | Bankroll Network, Pledge | Tokens are pulled into the contract with transferFrom from an address parameter that is not tied to the caller
+nft-transfer-before-state-update | NBLGAME, SMOOFS, RootNFT | An NFT is sent with safeTransferFrom before the stake state is cleared, with no reentrancy guard
+access-control-modifier-commented-out | bitdog, AIS | The access-control modifier of a function is only present inside a comment
 
 ## Gas Optimization Rules
 
