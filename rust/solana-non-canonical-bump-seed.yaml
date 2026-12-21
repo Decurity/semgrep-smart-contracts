@@ -1,0 +1,46 @@
+rules:
+  - id: solana-non-canonical-bump-seed
+    message: >-
+      A program address is derived with create_program_address() and the function never calls
+      find_program_address(). If the bump comes from the caller, several different bumps give valid
+      addresses for the same seeds, so an attacker can create more than one account where the program
+      expects exactly one. Derive the address with find_program_address() and compare the bump with
+      the canonical one, or use Anchor's `seeds` and `bump` constraints with the bump stored in the
+      account.
+    severity: WARNING
+    languages:
+      - rust
+    metadata:
+      category: security
+      technology:
+        - solana
+        - rust
+        - anchor
+      cwe: "CWE-20: Improper Input Validation"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/coral-xyz/sealevel-attacks/tree/master/programs/7-bump-seed-canonicalization
+    patterns:
+      - pattern-either:
+          - pattern: Pubkey::create_program_address(...)
+          - pattern: $MOD::Pubkey::create_program_address(...)
+      - pattern-inside: |
+          fn $F(..., $BUMP: u8, ...) -> $RET {
+            ...
+          }
+      - pattern-not-inside: |
+          fn $F(...) -> $RET {
+            ...
+            Pubkey::find_program_address(...)
+            ...
+          }
+      - pattern-not-inside: |
+          fn $F(...) -> $RET {
+            ...
+            let $X = Pubkey::find_program_address(...);
+            ...
+          }

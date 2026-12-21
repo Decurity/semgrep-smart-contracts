@@ -216,6 +216,11 @@ Rule ID | Description
 --- | ---
 solana-arbitrary-program-call | An attacker may be able to invoke arbitrary programs without address validations
 solana-insecure-account-closing | Writing the CLOSED_ACCOUNT_DISCRIMINATOR to a closed account is crucial to prevent the reuse of the account within the same transaction
+solana-unchecked-instruction-sysvar | load_instruction_at / load_current_index read the instructions sysvar without checking the account address (Wormhole)
+solana-account-data-without-owner-check | Account data is deserialized from a raw AccountInfo and the owner program is never checked
+solana-non-canonical-bump-seed | A PDA is derived with create_program_address from a caller-supplied bump instead of the canonical bump
+solana-authority-account-not-signer | An authority-like account is a raw AccountInfo / UncheckedAccount without a signer constraint
+solana-sysvar-account-not-validated | A sysvar-like account is a raw AccountInfo / UncheckedAccount without an address constraint
 
 ## Cairo Rules
 Rule ID | Description

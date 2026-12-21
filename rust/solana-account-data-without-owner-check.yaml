@@ -1,0 +1,49 @@
+rules:
+  - id: solana-account-data-without-owner-check
+    message: >-
+      The data of account `$ACC` is deserialized from a raw AccountInfo, but the function never checks
+      which program owns the account. An attacker can pass an account they created under their own
+      program with any contents they like, and it will be read as trusted state. Check that
+      `$ACC.owner` is the expected program, or use Anchor's `Account<'info, T>`, which checks the
+      owner and the discriminator.
+    severity: ERROR
+    languages:
+      - rust
+    metadata:
+      category: security
+      technology:
+        - solana
+        - rust
+        - anchor
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/coral-xyz/sealevel-attacks/tree/master/programs/2-owner-checks
+        - https://github.com/coral-xyz/sealevel-attacks/tree/master/programs/3-type-cosplay
+    patterns:
+      - pattern-either:
+          - pattern: $TYPE::try_from_slice(&$CTX.accounts.$ACC.data.borrow())
+          - pattern: $TYPE::unpack(&$CTX.accounts.$ACC.data.borrow())
+          - pattern: $TYPE::unpack_unchecked(&$CTX.accounts.$ACC.data.borrow())
+          - pattern: $TYPE::deserialize(&mut &$CTX.accounts.$ACC.data.borrow()[..])
+          - pattern: $TYPE::try_from_slice(&$CTX.accounts.$ACC.try_borrow_data()?)
+          - pattern: $TYPE::unpack(&$CTX.accounts.$ACC.try_borrow_data()?)
+          - pattern: $TYPE::try_deserialize(&mut &$CTX.accounts.$ACC.data.borrow()[..])
+      # Field names bound in two places do not unify in Semgrep's Rust matching, so any owner
+      # check on a context account in the same function is accepted.
+      - pattern-not-inside: |
+          fn $F(...) -> $RET {
+            ...
+            if <... $CTX.accounts.$CHECKED.owner ...> { ... }
+            ...
+          }
+      - pattern-not-inside: |
+          fn $F(...) -> $RET {
+            ...
+            $CHECK!(<... $CTX.accounts.$CHECKED.owner ...>, ...);
+            ...
+          }
