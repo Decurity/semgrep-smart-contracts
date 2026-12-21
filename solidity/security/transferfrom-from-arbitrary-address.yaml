@@ -1,0 +1,64 @@
+rules:
+  - id: transferfrom-from-arbitrary-address
+    message: >-
+      $F() pulls tokens into this contract with transferFrom() from an address passed as a parameter,
+      and nothing ties that address to the caller. Anyone can make the contract spend the allowance of
+      any user who has approved it, forcing a deposit or purchase on their behalf at a moment and price
+      the attacker chooses. Pull tokens from msg.sender instead, or check that the caller is
+      authorized to act for that address.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2024-09/Bankroll_exp.sol
+        - https://github.com/crytic/slither/wiki/Detector-Documentation#arbitrary-from-in-transferfrom
+    paths:
+      exclude:
+        - "*[Mm]ock*"
+        - "*[Tt]est*"
+        - "*[Hh]arness*"
+    patterns:
+      - pattern-either:
+          - pattern: function $F(..., address $FROM, ...) public {...}
+          - pattern: function $F(..., address $FROM, ...) external {...}
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIER {...}
+            - metavariable-regex:
+                metavariable: $MODIFIER
+                regex: ^(?!payable$).+$
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIERCALL(...) {...}
+            - metavariable-regex:
+                metavariable: $MODIFIERCALL
+                regex: ^(?!payable$).+$
+      - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|\bonly\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|_?verify\w*\(|recover|[sS]ignature|[pP]ermit|[aA]llowance|super\.|_approve\(
+      - pattern-either:
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $TOKEN.transferFrom($FROM, address(this), $AMT);
+                ...
+              }
+          - pattern-inside: |
+              function $F(...) {
+                ...
+                $TOKEN.safeTransferFrom($FROM, address(this), $AMT);
+                ...
+              }
+      - pattern-not-inside: |
+          library $L {
+            ...
+          }
+      - focus-metavariable: $F

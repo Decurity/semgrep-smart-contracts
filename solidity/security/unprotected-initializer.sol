@@ -81,4 +81,15 @@ contract Safe1 {
     function initStats(uint256 fee_) public {
         lastCaller = msg.sender;
     }
+
+    // ruleid: unprotected-initializer
+    function initialize(address _owner, address _weth) external payable {
+        owner = _owner;
+        weth = _weth;
+    }
+
+    // ok: unprotected-initializer
+    function initialize(address _owner, bytes32 salt) external payable initializer {
+        owner = _owner;
+    }
 }

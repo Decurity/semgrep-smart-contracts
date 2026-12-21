@@ -1,0 +1,51 @@
+rules:
+  - id: bridge-receive-callback-not-protected
+    message: >-
+      $F() is a cross-chain message callback that is meant to be called only by the bridge endpoint
+      (LayerZero, Stargate, CCIP, Connext, Multichain, Wormhole and similar), but nothing in it checks
+      msg.sender. Anyone can call it directly with a forged message, for example to credit or mint
+      tokens to themselves. Require msg.sender to be the endpoint and validate the source chain and
+      sender.
+    severity: ERROR
+    languages:
+      - solidity
+    metadata:
+      category: security
+      technology:
+        - solidity
+      cwe: "CWE-284: Improper Access Control"
+      confidence: MEDIUM
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/SunWeb3Sec/DeFiHackLabs/blob/main/src/test/2024-11/Ak1111_exp.sol
+        - https://docs.layerzero.network/v2/developers/evm/oapp/overview
+    paths:
+      exclude:
+        - "*[Mm]ock*"
+        - "*[Tt]est*"
+        - "*[Hh]arness*"
+    patterns:
+      - pattern-either:
+          - pattern: function $F(...) public {...}
+          - pattern: function $F(...) external {...}
+      - metavariable-regex:
+          metavariable: $F
+          regex: ^(lzReceive|nonblockingLzReceive\w*|lzCompose|sgReceive|ccipReceive|xReceive|anyExecute|anyFallback|receiveWormholeMessages|onOFTReceived|processMessageFromRoot|processMessageFromChild|onStateReceive|executeMessage|executeMessageWithTransfer\w*|handleV3AcrossMessage)$
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIER {...}
+            - metavariable-regex:
+                metavariable: $MODIFIER
+                regex: ^(?!payable$).+$
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIERCALL(...) {...}
+            - metavariable-regex:
+                metavariable: $MODIFIERCALL
+                regex: ^(?!payable$).+$
+      - pattern-not: function $F(...) {}
+      - pattern-not-regex: msg\.sender|_msgSender\(|_check\w*\(|_only\w*\(|_require\w*\(|_verify\w*\(|_validate\w*\(|_assert\w*\(|super\.
+      - focus-metavariable: $F

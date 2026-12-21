@@ -27,8 +27,18 @@ rules:
       - metavariable-regex:
           metavariable: $F
           regex: (?i)^(set|change|update|transfer|replace|modify)\w*(owner|admin|router|forwarder|oracle|signer|operator|manager|controller|governance|governor|minter|keeper|treasury|feeTo|feeReceiver|feeAddress|feeWallet|implementation|factory|pair|vault|bridge|validator|verifier|guardian|authority|wallet|address|reward)\w*$
-      - pattern-not: function $F(...) $MODIFIER {...}
-      - pattern-not: function $F(...) $MODIFIER(...) {...}
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIER {...}
+            - metavariable-regex:
+                metavariable: $MODIFIER
+                regex: ^(?!payable$).+$
+      - pattern-not:
+          patterns:
+            - pattern: function $F(...) $MODIFIERCALL(...) {...}
+            - metavariable-regex:
+                metavariable: $MODIFIERCALL
+                regex: ^(?!payable$).+$
       - pattern-not-regex: msg\.sender|_msgSender\(|msgSender|tx\.origin|_check\w*\(|_only\w*\(|_require\w*\(|_auth\w*\(|_?validate\w*\(|\bonly\w*\(|\bcheck\w*\(|\brequire\w*\(|enforce\w*\(|\bauth\w*\(|super\.|revert|require\s*\(|assert\s*\(|LibDiamond
       - pattern-inside: |
           function $F(..., address $ARG, ...) {

@@ -174,6 +174,8 @@ divide-before-multiply | Generic | A division is performed before a multiplicati
 always-true-sender-check | SuperRare | The caller is compared with two addresses using `!=` joined by `\|\|`, which is always true
 call-target-decoded-from-bytes | Seneca, Size Credit | The target of a low-level call is decoded from a bytes argument and not checked against an allowlist
 unprotected-swap-to-arbitrary-recipient | Pledge | Anyone can swap tokens held by the contract and send the output to an address they choose
+bridge-receive-callback-not-protected | AK1111 | A cross-chain message callback (lzReceive, sgReceive, ccipReceive, ...) does not check that the caller is the bridge endpoint
+transferfrom-from-arbitrary-address | Bankroll Network, Pledge | Tokens are pulled into the contract with transferFrom from an address parameter that is not tied to the caller
 
 ## Gas Optimization Rules
 
