@@ -1,0 +1,30 @@
+rules:
+  - id: solana-unchecked-instruction-sysvar
+    message: >-
+      load_instruction_at() and load_current_index() read the instructions sysvar from whatever
+      account is passed in, without checking that it is the real sysvar. An attacker can supply a fake
+      account with forged instruction data, which is how signature verification was bypassed in the
+      Wormhole bridge exploit. Use load_instruction_at_checked() and load_current_index_checked().
+    severity: ERROR
+    languages:
+      - rust
+    metadata:
+      category: security
+      technology:
+        - solana
+        - rust
+        - anchor
+      cwe: "CWE-345: Insufficient Verification of Data Authenticity"
+      confidence: HIGH
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://wormholecrypto.medium.com/wormhole-incident-report-02-02-22-ad9b8f21eec6
+        - https://docs.rs/solana-program/latest/solana_program/sysvar/instructions/fn.load_instruction_at_checked.html
+    pattern-either:
+      - pattern: load_instruction_at(...)
+      - pattern: $MOD::load_instruction_at(...)
+      - pattern: load_current_index(...)
+      - pattern: $MOD::load_current_index(...)

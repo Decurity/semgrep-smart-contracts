@@ -1,0 +1,31 @@
+rules:
+  - id: solana-authority-account-not-signer
+    message: >-
+      Account `$ACC` looks like an authority but is declared as a raw AccountInfo or UncheckedAccount
+      without the `signer` constraint, so Anchor does not check that it signed the transaction. Anyone
+      can pass the real authority's public key without holding its private key. Declare it as
+      `Signer<'info>`, add `#[account(signer)]`, or check `is_signer` in the instruction handler.
+    severity: WARNING
+    languages:
+      - rust
+    metadata:
+      category: security
+      technology:
+        - solana
+        - rust
+        - anchor
+      cwe: "CWE-862: Missing Authorization"
+      confidence: LOW
+      likelihood: HIGH
+      impact: HIGH
+      subcategory:
+        - audit
+      references:
+        - https://github.com/coral-xyz/sealevel-attacks/tree/master/programs/0-signer-authorization
+        - https://www.anchor-lang.com/docs/references/account-types
+    patterns:
+      - pattern-regex: (?m)^(?:[ \t]*(?:#\[(?:[^\[\]]|\[[^\]]*\])*\]|///[^\n]*|//[^\n]*)[ \t]*\n)*[ \t]*(?:pub(?:\([a-z]+\))?\s+)?(?P<ACC>authority|admin|owner|signer|payer|operator|manager|governor|initializer|update_authority|upgrade_authority|fee_authority|mint_authority)\s*:\s*(?:AccountInfo|UncheckedAccount)\s*<\s*'info\s*>
+      - pattern-not-regex: (?s)#\[account\((?:[^\[\]]|\[[^\]]*\])*\b(signer\b|address\s*=|seeds\s*=|constraint\s*=|owner\s*=|has_one\b)
+      - pattern-inside: |
+          struct $STRUCT<'info> { ... }
+      - focus-metavariable: $ACC

@@ -1,0 +1,30 @@
+rules:
+  - id: solana-sysvar-account-not-validated
+    message: >-
+      Account `$ACC` is named like a sysvar but is declared as a raw AccountInfo or UncheckedAccount
+      with no address constraint, so nothing checks that it is the real sysvar. An attacker can pass
+      their own account with forged contents (a fake clock, rent or instructions sysvar). Use
+      `Sysvar<'info, T>`, or add `#[account(address = ...)]` with the sysvar's ID.
+    severity: WARNING
+    languages:
+      - rust
+    metadata:
+      category: security
+      technology:
+        - solana
+        - rust
+        - anchor
+      cwe: "CWE-345: Insufficient Verification of Data Authenticity"
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://github.com/coral-xyz/sealevel-attacks/tree/master/programs/10-sysvar-address-checking
+    patterns:
+      - pattern-regex: (?m)^(?:[ \t]*(?:#\[(?:[^\[\]]|\[[^\]]*\])*\]|///[^\n]*|//[^\n]*)[ \t]*\n)*[ \t]*(?:pub(?:\([a-z]+\))?\s+)?(?P<ACC>rent|clock|instructions?|instruction_sysvar|sysvar_\w+|\w+_sysvar|recent_blockhashes|slot_hashes|stake_history|epoch_schedule)\s*:\s*(?:AccountInfo|UncheckedAccount)\s*<\s*'info\s*>
+      - pattern-not-regex: (?s)#\[account\((?:[^\[\]]|\[[^\]]*\])*\b(address\s*=|constraint\s*=)
+      - pattern-inside: |
+          struct $STRUCT<'info> { ... }
+      - focus-metavariable: $ACC
